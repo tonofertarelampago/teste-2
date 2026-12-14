@@ -1482,6 +1482,7 @@ function atualizarTudo() {
     atualizarIndicadores();
     renderizarGraficos();
     preencherSelectsFiltros();
+    renderizarListaEspecialidades(); 
 }
 
 async function atualizarDadosForcar() {
@@ -1499,6 +1500,26 @@ function preencherSelectsFiltros() {
     
     if (selEsp) selEsp.innerHTML = options;
     if (selEspMon) selEspMon.innerHTML = options;
+}
+
+    function renderizarListaEspecialidades() {
+    const container = document.getElementById('listaEspecialidadesLogica');
+    if (!container) return;
+    if (especialidades.length === 0) {
+        container.innerHTML = '<p class="text-slate-400 text-sm">Carregando...</p>';
+        return;
+    }
+    const grupos = {};
+    especialidades.forEach(e => {
+        if (!grupos[e.grupo_sigtap]) grupos[e.grupo_sigtap] = { icone: e.icone, nome: e.nome, qtd: 0 };
+        grupos[e.grupo_sigtap].qtd++;
+    });
+    container.innerHTML = Object.entries(grupos).sort().map(([grupo, info]) => `
+        <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+            <span class="text-sm font-bold text-slate-700">${info.icone} ${grupo} - ${info.nome.split(' - ')[0]}</span>
+            <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">${info.qtd} OCIs</span>
+        </div>
+    `).join('');
 }
 
 // ============================================
