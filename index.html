@@ -484,6 +484,7 @@
                     <a href="#" onclick="switchTab('absenteismo-retorno');return false;" class="sidebar-item sub-item" data-tab="absenteismo-retorno"><i class="fas fa-user-slash w-4 text-red-400"></i> Abs. Retorno</a>
                     <a href="#" onclick="switchTab('apac');return false;" class="sidebar-item sub-item" data-tab="apac"><i class="fas fa-file-invoice w-4"></i> OCI´s Fechadas</a>
                     <a href="#" onclick="switchTab('apacs-geradas');return false;" class="sidebar-item sub-item" data-tab="apacs-geradas"><i class="fas fa-file-medical w-4 text-purple-400"></i> APAC´s Geradas</a>
+                    <a href="#" onclick="switchTab('importar-csv');return false;" class="sidebar-item sub-item" data-tab="importar-csv"><i class="fas fa-upload w-4 text-amber-400"></i> Importar Relatório Diário</a>
                 </div>
             </div>
             
@@ -553,6 +554,7 @@
                 <button class="tab-btn" id="tab-absenteismo-retorno" onclick="switchTab('absenteismo-retorno')"><i class="fas fa-user-slash"></i> Abs Ret</button>
                 <button class="tab-btn" id="tab-apac" onclick="switchTab('apac')"><i class="fas fa-file-invoice"></i> OCI Fec</button>
                 <button class="tab-btn" id="tab-apacs-geradas" onclick="switchTab('apacs-geradas')"><i class="fas fa-file-medical"></i> APAC</button>
+                <button class="tab-btn" id="tab-importar-csv" onclick="switchTab('importar-csv')"><i class="fas fa-upload"></i> Importar</button>
             </div>
         </header>
 
@@ -1176,6 +1178,63 @@
     </div>
 </div>
 
+            <!-- ABA 14: IMPORTAR RELATÓRIO DIÁRIO (CSV/Excel) -->
+<div id="content-importar-csv" class="tab-content space-y-5">
+    <div class="bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-5 md:p-6 text-white shadow-lg">
+        <h2 class="text-lg md:text-xl font-extrabold mb-2"><i class="fas fa-upload mr-2"></i> Importar Relatório Diário</h2>
+        <p class="text-amber-100 text-sm">Suba o CSV ou Excel do sistema oficial (Vivver) para atualizar a linha do cuidado</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border p-5">
+        <h3 class="font-bold text-lg mb-4 text-slate-800"><i class="fas fa-file-upload text-amber-500 mr-2"></i> Passo 1: Selecionar arquivo</h3>
+        <div class="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-8 text-center">
+            <div class="text-5xl mb-3">📁</div>
+            <p class="text-sm font-bold text-amber-700 mb-2">Arraste o arquivo aqui ou clique para selecionar</p>
+            <p class="text-xs text-amber-600 mb-4">Formatos aceitos: .csv, .xlsx, .xls</p>
+            <input type="file" id="inputArquivoCSV" accept=".csv,.xlsx,.xls" class="hidden" onchange="lerArquivoCSV(this)">
+            <button onclick="document.getElementById('inputArquivoCSV').click()" class="bg-amber-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-amber-700 transition-all">
+                <i class="fas fa-folder-open mr-2"></i> Selecionar Arquivo
+            </button>
+        </div>
+        <div id="infoArquivo" class="mt-4 hidden"></div>
+    </div>
+
+    <div id="previewImportacao" class="bg-white rounded-2xl shadow-sm border p-5 hidden">
+        <h3 class="font-bold text-lg mb-4 text-slate-800"><i class="fas fa-eye text-blue-500 mr-2"></i> Passo 2: Pré-visualização</h3>
+        <div id="resumoImportacao" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4"></div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50 sticky top-0">
+                    <th class="px-2 py-2 text-xs font-bold text-left">#</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Nº Solic</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Tipo</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Situação</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Paciente</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">CPF</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Data Agenda</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Status novo</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Ação</th>
+                </tr></thead>
+                <tbody id="tabelaPreviewImportacao"></tbody>
+            </table>
+        </div>
+        <div class="mt-4 flex gap-3">
+            <button onclick="confirmarImportacao()" id="btnConfirmarImportacao" class="flex-1 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white py-3 rounded-xl font-extrabold transition-all shadow-lg">
+                <i class="fas fa-check-circle mr-2"></i> Confirmar Importação
+            </button>
+            <button onclick="limparImportacao()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold transition-all">
+                <i class="fas fa-times mr-2"></i> Cancelar
+            </button>
+        </div>
+    </div>
+
+    <div id="resultadoImportacao" class="bg-white rounded-2xl shadow-sm border p-5 hidden">
+        <h3 class="font-bold text-lg mb-4 text-slate-800"><i class="fas fa-check-double text-emerald-500 mr-2"></i> Resultado da Importação</h3>
+        <div id="resultadoImportacaoConteudo"></div>
+    </div>
+</div>
+            
         </div> <!-- FECHA mainContent -->
     </main>
 </div> <!-- FECHA screenSistema -->
