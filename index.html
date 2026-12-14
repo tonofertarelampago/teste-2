@@ -474,7 +474,9 @@
                     <a href="#" onclick="switchTab('monitoramento');return false;" class="sidebar-item sub-item" data-tab="monitoramento"><i class="fas fa-users w-4"></i> Monitoramento</a>
                     <a href="#" onclick="switchTab('monitoramento-exames');return false;" class="sidebar-item sub-item" data-tab="monitoramento-exames"><i class="fas fa-flask w-4 text-pink-400"></i> Monitor. Exames</a>
                     <a href="#" onclick="switchTab('primeira-consulta-agendadas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-agendadas"><i class="fas fa-clock w-4 text-sky-400"></i> 1ª Cons. Agendadas</a>
-                    <a href="#" onclick="switchTab('primeira-consulta');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta"><i class="fas fa-clipboard-check w-4 text-cyan-400"></i> 1ª Consulta Recep.</a>
+                    <a href="#" onclick="switchTab('primeira-consulta-recepcionadas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-recepcionadas"><i class="fas fa-user w-4 text-cyan-400"></i> 1ª Consulta Recepcionadas</a>
+<a                  href="#" onclick="switchTab('primeira-consulta-atendidas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-atendidas"><i class="fas fa-user-md w-4 text-teal-400"></i> 1ª Consulta Atendidas</a>
+<a                  href="#" onclick="switchTab('primeira-consulta');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta"><i class="fas fa-clipboard-check w-4 text-cyan-400"></i> 1ª Cons. Recep./Atend.</a>
                     <a href="#" onclick="switchTab('aptos-retorno');return false;" class="sidebar-item sub-item" data-tab="aptos-retorno"><i class="fas fa-check-circle w-4 text-emerald-400"></i> Aptos p/ Retorno</a>
                     <a href="#" onclick="switchTab('retornos-agendados');return false;" class="sidebar-item sub-item" data-tab="retornos-agendados"><i class="fas fa-calendar-plus w-4 text-blue-400"></i> Retornos Agendados</a>
                     <a href="#" onclick="switchTab('retornos-recepcionados');return false;" class="sidebar-item sub-item" data-tab="retornos-recepcionados"><i class="fas fa-calendar-check w-4 text-teal-400"></i> Ret. Recepcionados</a>
@@ -541,7 +543,9 @@
                 <button class="tab-btn" id="tab-monitoramento" onclick="switchTab('monitoramento')"><i class="fas fa-users"></i> Monitor</button>
                 <button class="tab-btn" id="tab-monitoramento-exames" onclick="switchTab('monitoramento-exames')"><i class="fas fa-flask"></i> Exames</button>
                 <button class="tab-btn" id="tab-primeira-consulta-agendadas" onclick="switchTab('primeira-consulta-agendadas')"><i class="fas fa-clock"></i> 1ª Agd</button>
-                <button class="tab-btn" id="tab-primeira-consulta" onclick="switchTab('primeira-consulta')"><i class="fas fa-clipboard-check"></i> 1ª Rec</button>
+                <button class="tab-btn" id="tab-primeira-consulta-recepcionadas" onclick="switchTab('primeira-consulta-recepcionadas')"><i class="fas fa-user"></i> 1ª Rec</button>
+                <button class="tab-btn" id="tab-primeira-consulta-atendidas" onclick="switchTab('primeira-consulta-atendidas')"><i class="fas fa-user-md"></i> 1ª Atend</button>
+                <button class="tab-btn" id="tab-primeira-consulta" onclick="switchTab('primeira-consulta')"><i class="fas fa-clipboard-check"></i> 1ª Cons</button>
                 <button class="tab-btn" id="tab-aptos-retorno" onclick="switchTab('aptos-retorno')"><i class="fas fa-check-circle"></i> Aptos</button>
                 <button class="tab-btn" id="tab-retornos-agendados" onclick="switchTab('retornos-agendados')"><i class="fas fa-calendar-plus"></i> Ret Agd</button>
                 <button class="tab-btn" id="tab-retornos-recepcionados" onclick="switchTab('retornos-recepcionados')"><i class="fas fa-calendar-check"></i> Ret Rec</button>
@@ -1196,7 +1200,7 @@ let paginaAtual = {};
 let itensPorPagina = {};
 
 // Inicializa paginação
-['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'].forEach(t => {
+['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta-recepcionadas','primeira-consulta-atendidas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'].forEach(t => {
     paginaAtual[t] = 1;
     itensPorPagina[t] = 100;
 });
@@ -1660,6 +1664,10 @@ function getDadosFiltrados(tipo) {
         });
     } else if (tipo === 'primeira-consulta-agendadas') {
         dados = consultas.filter(c => (c.tipo_servico || 'P') === 'P' && c.status === 'agendada');
+    } else if (tipo === 'primeira-consulta-recepcionadas') {
+        dados = consultas.filter(c => (c.tipo_servico || 'P') === 'P' && c.status === 'recepcionada');
+    } else if (tipo === 'primeira-consulta-atendidas') {
+        dados = consultas.filter(c => (c.tipo_servico || 'P') === 'P' && c.status === 'atendida');
     } else if (tipo === 'primeira-consulta') {
         dados = consultas.filter(c => (c.tipo_servico || 'P') === 'P' && ['recepcionada', 'atendida'].includes(c.status));
     } else if (tipo === 'aptos-retorno') {
@@ -1686,12 +1694,16 @@ function getDadosFiltrados(tipo) {
         if (df) dados = dados.filter(c => c.data_apac && c.data_apac <= df);
     }
 
-    const buscaMap = {
-        'monitoramento':'buscaMonitoramento','monitoramento-exames':'buscaMonitoramentoExames',
-        'primeira-consulta-agendadas':'buscaPrimeiraConsultaAgendadas','primeira-consulta':'buscaPrimeiraConsulta',
-        'aptos-retorno':'buscaAptosRetorno','retornos-agendados':'buscaRetornosAgendados',
-        'retornos-recepcionados':'buscaRetornosRecepcionados','absenteismo-1consulta':'buscaAbsenteismo1Consulta',
-        'absenteismo-retorno':'buscaAbsenteismoRetorno','apac':'buscaAPAC','apacs-geradas':'buscaAPACSGeradas'
+const buscaMap = {
+    'monitoramento':'buscaMonitoramento','monitoramento-exames':'buscaMonitoramentoExames',
+    'primeira-consulta-agendadas':'buscaPrimeiraConsultaAgendadas',
+    'primeira-consulta-recepcionadas':'buscaPrimeiraConsultaRecepcionadas',
+    'primeira-consulta-atendidas':'buscaPrimeiraConsultaAtendidas',
+    'primeira-consulta':'buscaPrimeiraConsulta',
+    'aptos-retorno':'buscaAptosRetorno','retornos-agendados':'buscaRetornosAgendados',
+    'retornos-recepcionados':'buscaRetornosRecepcionados','absenteismo-1consulta':'buscaAbsenteismo1Consulta',
+    'absenteismo-retorno':'buscaAbsenteismoRetorno','apac':'buscaAPAC','apacs-geradas':'buscaAPACSGeradas'
+};
     };
     const buscaEl = document.getElementById(buscaMap[tipo]);
     const busca = buscaEl ? buscaEl.value.toLowerCase() : '';
