@@ -12,10 +12,166 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* [O CSS COMPLETO QUE VOCÊ JÁ TINHA NA PARTE 1 ANTERIOR, COLE AQUI] */
-        /* Para não ficar gigante, vou omitir o CSS na explicação, mas ele está no seu arquivo */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0f4f8; overflow: hidden; height: 100vh; }
+        .gradient-header { background: linear-gradient(135deg, #0a1929 0%, #0f2b3d 50%, #1a3a4a 100%); position: relative; overflow: hidden; flex-shrink: 0; }
+        .gradient-header::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 60%); animation: rotate 25s linear infinite; pointer-events: none; }
+        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .card-blue { border-left: 5px solid #3b82f6; }
+        .card-amber { border-left: 5px solid #f59e0b; }
+        .card-emerald { border-left: 5px solid #10b981; }
+        .card-rose { border-left: 5px solid #ef4444; }
+        .card-purple { border-left: 5px solid #8b5cf6; }
+        .card-cyan { border-left: 5px solid #06b6d4; }
+        .card-teal { border-left: 5px solid #14b8a6; }
+        .card-indigo { border-left: 5px solid #6366f1; }
+        
+        .tab-btn { cursor: pointer; transition: all 0.3s; color: #ffffff !important; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.12); padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 11px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .tab-btn:hover { background: #2563eb; color: white !important; transform: translateY(-2px); box-shadow: 0 8px 16px -4px rgba(37,99,235,0.4); border-color: #2563eb; }
+        .tab-btn.active { background: #2563eb !important; color: white !important; border-color: #2563eb; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.35); }
+        .tab-btn i { margin-right: 6px; font-size: 12px; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+        
+        .sidebar { width: 260px; flex-shrink: 0; transition: transform 0.3s ease; }
+        .sidebar-item { transition: all 0.2s; cursor: pointer; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #94a3b8; }
+        .sidebar-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .sidebar-item.active { background: rgba(59,130,246,0.2); color: #60a5fa; border-left: 3px solid #3b82f6; }
+        .sidebar-item .sub-item { padding-left: 28px; font-size: 12px; }
+        
+        .screen { display: none; }
+        .screen.active { display: flex; justify-content: center; align-items: center; }
+        
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 9999; flex-direction: column; }
+        .loading-overlay.show { display: flex; }
+        .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 10000; backdrop-filter: blur(4px); }
+        .modal-overlay.show { display: flex; }
+        
+        .header-buttons { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.05); border-top: 1px solid rgba(255,255,255,0.06); }
+        .header-buttons button { background: rgba(255,255,255,0.12); color: #ffffff !important; border: 1px solid rgba(255,255,255,0.1); padding: 5px 14px; border-radius: 8px; font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .header-buttons button:hover { background: #2563eb; color: white !important; transform: translateY(-2px); box-shadow: 0 8px 16px -4px rgba(37,99,235,0.4); border-color: #2563eb; }
+        .header-buttons button i { margin-right: 4px; }
+        
+        .timeline-container { display: flex; align-items: center; gap: 4px; min-width: 130px; max-width: 170px; }
+        .timeline-steps { display: flex; gap: 2px; align-items: center; }
+        .step-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #cbd5e1; background: white; transition: all 0.3s; flex-shrink: 0; cursor: help; position: relative; }
+        .step-dot.done { background: #22c55e; border-color: #22c55e; }
+        .step-dot.active { background: #3b82f6; border-color: #3b82f6; animation: pulse-dot 1.2s infinite; }
+        .step-dot.pending { background: #e2e8f0; border-color: #cbd5e1; }
+        @keyframes pulse-dot { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59,130,246,0.4); } 50% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(59,130,246,0.1); } }
+        .step-line { width: 8px; height: 2px; background: #cbd5e1; flex-shrink: 0; }
+        .step-line.done { background: #22c55e; }
+        .timeline-label { font-size: 9px; font-weight: 700; color: #475569; min-width: 30px; text-align: right; }
+        
+        .step-dot[data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 130%; left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a; color: #fff;
+            padding: 5px 10px; border-radius: 6px;
+            font-size: 10px; font-weight: 700;
+            white-space: nowrap; z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+        
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .status-dias { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 12px; white-space: nowrap; }
+        .status-dias.verde { background: #dcfce7; color: #166534; }
+        .status-dias.vermelho { background: #fee2e2; color: #991b1b; }
+        .status-dias.amarelo { background: #fef3c7; color: #92400e; }
+        .status-dias.cinza { background: #f1f5f9; color: #64748b; }
+        
+        .tabela-colunas th { white-space: nowrap; font-size: 10px; padding: 8px 8px; background: #f1f5f9; text-align: left; }
+        .tabela-colunas td { font-size: 12px; padding: 6px 8px; vertical-align: middle; }
+        .monitoramento-tabela th { font-size: 10px; padding: 8px 8px; white-space: nowrap; background: #f1f5f9; text-align: left; }
+        .monitoramento-tabela td { font-size: 12px; padding: 8px 8px; vertical-align: middle; }
+        
+        .fluxo-step { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-weight: 600; font-size: 12px; }
+        .fluxo-arrow { color: #94a3b8; font-size: 14px; }
+        
+        .legenda-timeline-item { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+        .legenda-timeline-item .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+        .legenda-timeline-item .desc { font-size: 11px; font-weight: 600; color: #1e293b; }
+        .legenda-timeline-item .detalhe { font-size: 10px; color: #64748b; }
+        
+        .btn-apac-gradient { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: white; padding: 10px 24px; border-radius: 12px; font-weight: 700; border: none; cursor: pointer; transition: all 0.3s; }
+        .btn-apac-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(99,102,241,0.4); }
+        
+        .ferramentas-sub { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+        .ferramentas-sub.open { max-height: 600px; }
+        .collapse-icon { transition: transform 0.3s ease; }
+        .collapse-icon.open { transform: rotate(180deg); }
+        .export-menu { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .export-menu.open { max-height: 500px; }
+        
+        .filter-select-custom { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2.5rem; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+        
+        .chart-container { position: relative; width: 100%; min-height: 300px; }
+        
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: 90%; }
+        .toast { padding: 12px 20px; border-radius: 12px; color: white; font-weight: 600; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: slideInRight 0.3s ease; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #3b82f6; }
+        .toast.warning { background: #f59e0b; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        @media (max-width: 1024px) {
+            .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; transform: translateX(-100%); width: 280px; }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99; }
+            .sidebar-overlay.open { display: block; }
+            .menu-toggle { display: flex !important; }
+        }
+        @media (min-width: 1025px) {
+            .menu-toggle { display: none !important; }
+            .sidebar-overlay { display: none !important; }
+        }
+        .menu-toggle { display: none; background: rgba(255,255,255,0.1); border: none; color: white; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 20px; }
+        .menu-toggle:hover { background: rgba(255,255,255,0.2); }
+        
+        .linha-producao-step { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 10px; font-weight: 600; font-size: 12px; }
+        .admin-tab-btn { cursor: pointer; padding: 8px 16px; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+        .admin-tab-btn:hover { background: #f3e8ff; }
+        
+        #mainContent { overflow-y: auto; scroll-behavior: smooth; }
+        .fade-in { animation: fadeIn 0.5s ease; }
+        
+        .sidebar-admin-section { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; margin-top: 8px; }
+        .sidebar-admin-section .section-title { font-size: 10px; color: #a78bfa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 14px 6px 14px; }
+        .sidebar-admin-section .sidebar-item { color: #c4b5fd; }
+        .sidebar-admin-section .sidebar-item:hover { color: white; background: rgba(167, 139, 250, 0.15); }
+        
+        .sidebar-apac-section { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; margin-top: 8px; }
+        .sidebar-apac-section .section-title { font-size: 10px; color: #a78bfa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 14px 6px 14px; }
+        
+        .btn-atualizar { background: #10b981 !important; color: white !important; border: none; padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 6px rgba(16,185,129,0.3); }
+        .btn-atualizar:hover { background: #059669 !important; transform: translateY(-2px); box-shadow: 0 8px 16px -4px rgba(16,185,129,0.4); }
+        .btn-atualizar:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        .btn-atualizar i { font-size: 14px; }
+        .fa-spin { animation: fa-spin 1s linear infinite; }
+        @keyframes fa-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .btn-fechar-oci { background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%); color: white !important; padding: 6px 14px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin: 0 2px; border: none; box-shadow: 0 2px 6px rgba(168,85,247,0.3); }
+        .btn-fechar-oci:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(168,85,247,0.4); }
+        .btn-estornar-oci { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white !important; padding: 6px 14px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin: 0 2px; border: none; box-shadow: 0 2px 6px rgba(245,158,11,0.3); }
+        .btn-estornar-oci:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(245,158,11,0.4); }
     </style>
 </head>
+
 <body>
 
 <div class="toast-container" id="toastContainer"></div>
@@ -397,17 +553,7 @@
         </header>
 
         <div class="flex-1 overflow-y-auto p-3 md:p-5 lg:p-6" id="mainContent">
-            <!-- O CONTEÚDO DAS ABAS VIRÁ NAS PARTES 2, 3 E 4 -->
-            <div class="text-center py-20 text-slate-400"><p class="font-bold">Carregando abas...</p></div>
-        </div>
-    </main>
-</div>
-
-<!-- O SCRIPT VIRÁ NAS PARTES 5, 6 E 7 -->
-</body>
-</html>
-
-<!-- ABA 1: LÓGICA E INDICADORES -->
+        <!-- ABA 1: LÓGICA E INDICADORES -->
 <div id="content-logica-indicadores" class="tab-content active space-y-5">
     <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-5 md:p-6 text-white shadow-lg">
         <h2 class="text-lg md:text-xl font-extrabold mb-2"><i class="fas fa-brain mr-2"></i> Lógica e Indicadores da Ferramenta OCI v07.3</h2>
@@ -421,7 +567,7 @@
             <span class="fluxo-arrow">→</span>
             <span class="fluxo-step bg-cyan-100 text-cyan-700"><i class="fas fa-clipboard-check mr-1"></i> Recepcionada</span>
             <span class="fluxo-arrow">→</span>
-            <span class="fluxo-step bg-teal-100 text-teal-700"><i class="fas fa-user-md mr-1"></i> Atendida</span> <!-- NOVO STATUS -->
+            <span class="fluxo-step bg-teal-100 text-teal-700"><i class="fas fa-user-md mr-1"></i> Atendida</span>
             <span class="fluxo-arrow">→</span>
             <span class="fluxo-step bg-blue-100 text-blue-700"><i class="fas fa-flask mr-1"></i> Solicita Exames</span>
             <span class="fluxo-arrow">→</span>
@@ -470,7 +616,6 @@
         <div class="bg-white rounded-2xl shadow-sm border p-5 card-blue">
             <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2"><i class="fas fa-stethoscope text-blue-500"></i> Regras por Especialidade</h3>
             <div class="space-y-2" id="listaEspecialidadesLogica">
-                <!-- Vai ser preenchido pelo JS -->
                 <p class="text-slate-400 text-sm">Carregando...</p>
             </div>
         </div>
@@ -521,15 +666,11 @@
         </select>
     </div>
     
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" id="statsGrid">
-        <!-- Cards preenchidos pelo JS -->
-    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" id="statsGrid"></div>
     
     <div class="bg-white p-4 rounded-2xl shadow-sm border">
         <h3 class="font-bold text-sm mb-3"><i class="fas fa-industry text-slate-600"></i> Linha do Cuidado OCI v07.3</h3>
-        <div class="flex flex-wrap gap-2 items-center" id="linhaProducao">
-            <!-- Preenchido pelo JS -->
-        </div>
+        <div class="flex flex-wrap gap-2 items-center" id="linhaProducao"></div>
     </div>
     
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -558,7 +699,7 @@
                     <option value="">Todos</option>
                     <option value="agendada">Agendada</option>
                     <option value="recepcionada">Recepcionada</option>
-                    <option value="atendida">Atendida</option> <!-- NOVO STATUS -->
+                    <option value="atendida">Atendida</option>
                     <option value="aguardando_exame">Ag. Exame</option>
                     <option value="apto_retorno">Apto Retorno</option>
                     <option value="retorno_agendado">Ret. Agendado</option>
@@ -964,20 +1105,25 @@
     </div>
 </div>
 
+        </div> <!-- FECHA mainContent -->
+    </main>
+</div> <!-- FECHA screenSistema -->
 
+
+<script>
 // ============================================
 // CONFIGURAÇÃO E ESTADO GLOBAL
 // ============================================
 const SUPABASE_URL = 'https://gyshsqumvjyonsihlbqn.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_5bfTUDcmyD0T9qUx5ku81Q_hYwweWs5'; 
+const SUPABASE_KEY = 'sb_publishable_5bfTUDcmyD0T9qUx5ku81Q_hYwweWs5';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let usuarioLogado = null;
 let pacientes = [];
 let consultas = [];
 let gruposOCI = [];
-let especialidades = []; 
-let listaUBS = [];       
+let especialidades = [];
+let listaUBS = [];
 let charts = {};
 let paginaAtual = {};
 let itensPorPagina = {};
@@ -1195,7 +1341,7 @@ document.getElementById('btnLogin').addEventListener('click', async () => {
         document.getElementById('screenSistema').classList.remove('hidden');
         
         atualizarSidebar();
-        // A função inicializarSistema() será chamada na Parte 7
+        inicializarSistema();
     } catch (err) {
         toast(err.message, 'error');
     } finally {
@@ -1214,7 +1360,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('screenLogin').style.display = 'none';
             document.getElementById('screenSistema').classList.remove('hidden');
             atualizarSidebar();
-            // A função inicializarSistema() será chamada na Parte 7
+            inicializarSistema();
         }
     }
 });
@@ -1226,7 +1372,7 @@ async function logout() {
 }
 
 // ============================================
-// FUNÇÕES ADMIN (serão completadas na Parte 7)
+// FUNÇÕES ADMIN (básicas)
 // ============================================
 function toggleUbsField() {
     const tipo = document.getElementById('adminNovoTipo')?.value || '';
@@ -1258,29 +1404,20 @@ async function carregarDadosSupabase() {
     
     showLoading();
     try {
-        // 1. Carrega Especialidades (Global)
         const { data: espData } = await supabaseClient.from('especialidades_oci').select('*').order('nome');
         especialidades = espData || [];
 
-        // 2. Carrega UBS do Município
         const { data: ubsData } = await supabaseClient.from('unidades_saude').select('*').eq('municipio_id', usuarioLogado.municipio_id).order('nome');
         listaUBS = (ubsData || []).map(u => u.nome);
 
-        // 3. Carrega Pacientes do Município (se for admin, vê todos; se não, vê os que tem acesso)
-        // Nota: O RLS já filtra pelo município no banco, mas colocamos o .eq por segurança.
         const { data: pacData } = await supabaseClient.from('pacientes').select('*').eq('municipio_id', usuarioLogado.municipio_id);
         pacientes = pacData || [];
 
-        // 4. Carrega Linha do Cuidado
-        // Para o Painel, precisamos das linhas P (Primeira consulta) e R (Retorno).
-        // O RLS já filtra pelo município.
         const { data: lcData } = await supabaseClient.from('linha_cuidado').select('*').eq('municipio_id', usuarioLogado.municipio_id).order('data_agendada', { ascending: false });
         consultas = lcData || [];
 
-        // 5. Agrupa as consultas (P + R) por prontuário para montar a timeline
         gruposOCI = agruparPorProntuario(consultas);
 
-        // 6. Atualiza a interface
         atualizarTudo();
 
     } catch (error) {
@@ -1311,18 +1448,15 @@ function agruparPorProntuario(listaConsultas) {
         }
     });
 
-    // Converte para array e define o status consolidado
     return Object.values(grupos).map(g => {
         let statusConsolidado = 'agendada';
         
-        // Lógica do status consolidado: o R é mais avançado que o P
         if (g.r && g.r.status) {
             statusConsolidado = g.r.status;
         } else if (g.p && g.p.status) {
             statusConsolidado = g.p.status;
         }
 
-        // Se o P está em um status terminal (cancelado, faltou), ele prevalece
         if (g.p && ['faltou', 'cancelada', 'transferida'].includes(g.p.status)) {
             statusConsolidado = g.p.status;
         }
@@ -1330,7 +1464,6 @@ function agruparPorProntuario(listaConsultas) {
         return {
             ...g,
             statusConsolidado: statusConsolidado,
-            // Facilita acesso rápido
             nome_paciente: (g.p && g.p.nome_paciente) || (g.r && g.r.nome_paciente) || 'Paciente',
             cpf_paciente: (g.p && g.p.cpf_paciente) || (g.r && g.r.cpf_paciente) || '',
             prontuario: (g.p && g.p.prontuario) || (g.r && g.r.prontuario) || '',
@@ -1373,13 +1506,13 @@ function preencherSelectsFiltros() {
 // ============================================
 function gerarTimeline(status) {
     const passos = [
-        { label: '1ª Agendada' }, { label: '1ª Recepcionada' }, { label: '1ª Atendida' }, // NOVO
+        { label: '1ª Agendada' }, { label: '1ª Recepcionada' }, { label: '1ª Atendida' },
         { label: 'Aguardando Exame' }, { label: 'Apto p/ Retorno' }, { label: 'Retorno Agendado' },
         { label: 'Retorno Recepcionado' }, { label: 'OCI Fechada' }, { label: 'APAC Gerada ✅' }
     ];
     
     const statusMap = {
-        'agendada': 0, 'recepcionada': 1, 'atendida': 2, // NOVO
+        'agendada': 0, 'recepcionada': 1, 'atendida': 2,
         'aguardando_exame': 3, 'apto_retorno': 4, 'retorno_agendado': 5,
         'retorno_recepcionado': 6, 'oci_fechada': 7, 'apac_gerada': 8,
         'faltou': -1, 'retorno_faltou': -1, 'cancelada': -1, 'transferida': -1
@@ -1414,7 +1547,6 @@ function getDadosFiltrados(tipo) {
     if (tipo === 'monitoramento') {
         dados = gruposOCI.slice();
     } else if (tipo === 'monitoramento-exames') {
-        // Lógica de exames será extraída das consultas
         consultas.forEach(c => {
             if (c.exames_solicitados && c.exames_solicitados !== '[]') {
                 try {
@@ -1441,7 +1573,6 @@ function getDadosFiltrados(tipo) {
     } else if (tipo === 'primeira-consulta-agendadas') {
         dados = consultas.filter(c => (c.tipo_servico || 'P') === 'P' && c.status === 'agendada');
     } else if (tipo === 'primeira-consulta') {
-        // 🔥 INCLUI 'recepcionada' E 'atendida'
         dados = consultas.filter(c => (c.tipo_servico || 'P') === 'P' && ['recepcionada', 'atendida'].includes(c.status));
     } else if (tipo === 'aptos-retorno') {
         dados = gruposOCI.filter(g => g.p && g.p.status === 'apto_retorno' && !g.r);
@@ -1467,7 +1598,6 @@ function getDadosFiltrados(tipo) {
         if (df) dados = dados.filter(c => c.data_apac && c.data_apac <= df);
     }
 
-    // Aplica filtro de busca
     const buscaMap = {
         'monitoramento':'buscaMonitoramento','monitoramento-exames':'buscaMonitoramentoExames',
         'primeira-consulta-agendadas':'buscaPrimeiraConsultaAgendadas','primeira-consulta':'buscaPrimeiraConsulta',
@@ -1491,7 +1621,6 @@ function getDadosFiltrados(tipo) {
         });
     }
 
-    // Filtros específicos do monitoramento
     if (tipo === 'monitoramento') {
         const fe = document.getElementById('filtroEspecialidadeMonitoramento')?.value || '';
         const fs = document.getElementById('filtroStatusMonitoramento')?.value || '';
@@ -1510,7 +1639,6 @@ function calcularDiasRestantes(grupo) {
     const status = grupo.statusConsolidado;
     const p = grupo.p;
     
-    // Status terminais não mostram dias
     if (['oci_fechada','apac_gerada','faltou','retorno_faltou','cancelada','transferida'].includes(status)) {
         return { texto: '—', classe: 'cinza', icone: status === 'cancelada' ? '❌' : status === 'transferida' ? '🔄' : (status === 'faltou' || status === 'retorno_faltou') ? '🚫' : '⚪' };
     }
@@ -1530,7 +1658,7 @@ function getStatusBadge(status) {
     const map = {
         'agendada': { t: '📅 Agendada', c: 'bg-blue-100 text-blue-700' },
         'recepcionada': { t: '👤 Recepcionada', c: 'bg-cyan-100 text-cyan-700' },
-        'atendida': { t: '👨‍⚕️ Atendida', c: 'bg-teal-100 text-teal-700' }, // NOVO
+        'atendida': { t: '👨‍⚕️ Atendida', c: 'bg-teal-100 text-teal-700' },
         'aguardando_exame': { t: '⏳ Ag. Exame', c: 'bg-amber-100 text-amber-700' },
         'apto_retorno': { t: '✅ Apto Retorno', c: 'bg-emerald-100 text-emerald-700' },
         'retorno_agendado': { t: '📅 Ret. Agendado', c: 'bg-indigo-100 text-indigo-700' },
@@ -1545,9 +1673,6 @@ function getStatusBadge(status) {
     return map[status] || { t: status, c: 'bg-slate-100 text-slate-600' };
 }
 
-// ============================================
-// RENDERIZAÇÃO DAS TABELAS
-// ============================================
 function montarBotoesAcao(status, registroId) {
     if (!['admin', 'admin_apac'].includes(usuarioLogado.tipo)) return '';
     let botoes = '';
@@ -1566,9 +1691,8 @@ function gerarLinhaTabela(tipo, item) {
     const nomePac = p.nome_paciente || pac.nome || '—';
     const cpfPac = p.cpf_paciente || pac.cpf || '';
     const prontPac = p.prontuario || pac.prontuario || '—';
+    const primeiroNome = nomePac.split(' ')[0];
 
-    // ... (O restante da função gerarLinhaTabela é o mesmo da v7.0, apenas adicionando o status 'atendida' onde necessário)
-    // Para não ficar gigante, vou colocar apenas um exemplo de como fica a linha do monitoramento
     if (tipo === 'monitoramento') {
         const dias = calcularDiasRestantes(item);
         const st = getStatusBadge(item.statusConsolidado);
@@ -1585,34 +1709,236 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 text-center text-xl">${dias.icone}</td>
         </tr>`;
     }
-    
-    // ... (As outras abas seguem a mesma lógica)
-    // Por brevidade, assumimos que você já tem o código completo da v7.0
-    return '<tr><td colspan="20" class="text-center py-4 text-slate-400">Carregando...</td></tr>';
+
+    if (tipo === 'monitoramento-exames') {
+        const pacEx = pacientes.find(x => x.id === item.paciente_id) || {};
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${item.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${item.prontuario || pacEx.prontuario || '—'}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${pacEx.nome || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${item.codigo_exame} - ${item.nome_exame}</td>
+            <td class="px-2 py-2 text-sm text-left">${formatarData(item.data_solicitacao_exame)}</td>
+            <td class="px-2 py-2 text-sm text-left">${formatarData(item.data_realizacao_exame)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-left">${item.dias_ate_realizacao || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 rounded-full text-xs font-bold ${item.tipo_exame === 'realizado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${item.status_exame}</span></td>
+        </tr>`;
+    }
+
+    if (tipo === 'primeira-consulta-agendadas') {
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.operador_agendamento || '—'}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'primeira-consulta') {
+        const st = getStatusBadge(p.status);
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-cyan-700 text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-indigo-700 text-left">${p.operador_agendamento || '—'}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'aptos-retorno') {
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${primeiroNome}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac).substring(0, 3) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_retorno || p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.usuario_cadastrou || '—'}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'retornos-agendados') {
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-indigo-600 text-left">${r ? (r.numero_solicitacao || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${r ? (r.medico_retorno || r.medico_solicitante || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${r ? (r.local_retorno || r.local_consulta || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-indigo-700 text-left">${r ? formatarData(r.data_agendada) : '—'}</td>
+            <td class="px-2 py-2 text-xs text-left">${getNomesExames(p)}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'retornos-recepcionados') {
+        const idRegistro = (r && r.id) ? r.id : (p && p.id ? p.id : null);
+        const botoes = montarBotoesAcao('retorno_recepcionado', idRegistro);
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-teal-600 text-left">${r ? (r.numero_solicitacao || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${r ? (r.medico_retorno || r.medico_solicitante || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${r ? (r.local_retorno || r.local_consulta || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-cyan-700 text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-teal-700 text-left">${r ? formatarData(r.data_recepcionada || r.data_agendada) : '—'}</td>
+            <td class="px-2 py-2 text-xs text-left">${getNomesExames(p)}</td>
+            <td class="px-2 py-2 text-left">${botoes}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'absenteismo-1consulta') {
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-left">${formatarData(p.data_agendada)}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'absenteismo-retorno') {
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-red-600 text-left">${r ? (r.numero_solicitacao || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${r ? (r.medico_retorno || r.medico_solicitante || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${r ? (r.local_retorno || r.local_consulta || '—') : '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-red-700 text-left">${r ? formatarData(r.data_agendada) : '—'}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'apac') {
+        const idRegistro = p.id || null;
+        const botoes = montarBotoesAcao('oci_fechada', idRegistro);
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-700 text-left">${formatarData(p.data_fechamento)}</td>
+            <td class="px-2 py-2 text-left">${botoes}</td>
+        </tr>`;
+    }
+
+    if (tipo === 'apacs-geradas') {
+        const idRegistro = p.id || null;
+        const botoes = montarBotoesAcao('apac_gerada', idRegistro);
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_fechamento)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-indigo-700 bg-indigo-50 text-left">${p.numero_apac || '—'}</td>
+            <td class="px-2 py-2 text-left">${botoes}</td>
+        </tr>`;
+    }
+
+    return '<tr><td colspan="20" class="text-center py-4 text-slate-400">Tipo não reconhecido</td></tr>';
+}
+
+function getNomesExames(item) {
+    try {
+        const raw = (item && (item.exames_solicitados || item.exames_realizados)) || null;
+        if (!raw || raw === '[]' || raw === 'null') return '—';
+        const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!Array.isArray(arr) || arr.length === 0) return '—';
+        return arr.map(function(ex) { return ex.nome; }).filter(Boolean).join('; ') || '—';
+    } catch(e) { return '—'; }
 }
 
 function renderizarTabelas() {
     const tipos = ['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'];
-    
-    tipos.forEach(tipo => {
+
+    tipos.forEach(function(tipo) {
         const dados = getDadosFiltrados(tipo);
         const totalPag = Math.ceil(dados.length / itensPorPagina[tipo]) || 1;
         if (paginaAtual[tipo] > totalPag) paginaAtual[tipo] = totalPag;
-        
         const inicio = (paginaAtual[tipo] - 1) * itensPorPagina[tipo];
         const pag = dados.slice(inicio, inicio + itensPorPagina[tipo]);
 
-        const tbody = document.getElementById(`tabela${tipo.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')}`);
-        // Nota: O id da tabela no HTML é gerado automaticamente (ex: tabelaMonitoramento)
-        
-        if (tbody) {
-            tbody.innerHTML = pag.length ? pag.map(item => gerarLinhaTabela(tipo, item)).join('') : '<tr><td colspan="20" class="text-center py-8 text-slate-400 font-bold">Nenhum registro encontrado</td></tr>';
+        const tid = {
+            'monitoramento':'tabelaMonitoramento','monitoramento-exames':'tabelaMonitoramentoExames',
+            'primeira-consulta-agendadas':'tabelaPrimeiraConsultaAgendadas','primeira-consulta':'tabelaPrimeiraConsulta',
+            'aptos-retorno':'tabelaAptosRetorno','retornos-agendados':'tabelaRetornosAgendados',
+            'retornos-recepcionados':'tabelaRetornosRecepcionados','absenteismo-1consulta':'tabelaAbsenteismo1Consulta',
+            'absenteismo-retorno':'tabelaAbsenteismoRetorno','apac':'tabelaAPAC','apacs-geradas':'tabelaAPACSGeradas'
+        };
+        const pid = {
+            'monitoramento':'paginacaoMonitoramento','monitoramento-exames':'paginacaoMonitoramentoExames',
+            'primeira-consulta-agendadas':'paginacaoPrimeiraConsultaAgendadas','primeira-consulta':'paginacaoPrimeiraConsulta',
+            'aptos-retorno':'paginacaoAptosRetorno','retornos-agendados':'paginacaoRetornosAgendados',
+            'retornos-recepcionados':'paginacaoRetornosRecepcionados','absenteismo-1consulta':'paginacaoAbsenteismo1Consulta',
+            'absenteismo-retorno':'paginacaoAbsenteismoRetorno','apac':'paginacaoAPAC','apacs-geradas':'paginacaoAPACSGeradas'
+        };
+
+        const tEl = document.getElementById(tid[tipo]);
+        const pEl = document.getElementById(pid[tipo]);
+        if (!tEl || !pEl) return;
+
+        if (pag.length === 0) {
+            tEl.innerHTML = '<tr><td colspan="20" class="text-center py-8 text-slate-400 font-bold">Nenhum registro encontrado</td></tr>';
+        } else {
+            tEl.innerHTML = pag.map(function(item) { return gerarLinhaTabela(tipo, item); }).join('');
         }
+
+        let pagHTML = '';
+        if (totalPag > 1) {
+            for (let i = 1; i <= totalPag; i++) {
+                pagHTML += '<button onclick="paginaAtual[\'' + tipo + '\']=' + i + ';renderizarTabelas();" class="px-3 py-1 rounded-lg text-sm font-bold ' + (i === paginaAtual[tipo] ? 'bg-blue-600 text-white' : 'bg-slate-100 hover:bg-slate-200') + '">' + i + '</button>';
+            }
+        }
+        pEl.innerHTML = '<span class="text-xs text-slate-500">' + dados.length + ' registros | Pág ' + paginaAtual[tipo] + ' de ' + totalPag + '</span><div class="flex gap-1 flex-wrap">' + pagHTML + '</div>';
     });
 }
 
 function mudarPagina(tipo) {
-    const sel = document.getElementById(`pagina${tipo.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')}`);
+    const map = {
+        'monitoramento':'paginaMonitoramento','monitoramento-exames':'paginaMonitoramentoExames',
+        'primeira-consulta-agendadas':'paginaPrimeiraConsultaAgendadas','primeira-consulta':'paginaPrimeiraConsulta',
+        'aptos-retorno':'paginaAptosRetorno','retornos-agendados':'paginaRetornosAgendados',
+        'retornos-recepcionados':'paginaRetornosRecepcionados','absenteismo-1consulta':'paginaAbsenteismo1Consulta',
+        'absenteismo-retorno':'paginaAbsenteismoRetorno','apac':'paginaAPAC','apacs-geradas':'paginaAPACSGeradas'
+    };
+    const sel = document.getElementById(map[tipo]);
     if (sel) {
         itensPorPagina[tipo] = parseInt(sel.value);
         paginaAtual[tipo] = 1;
@@ -1625,4 +1951,503 @@ function filtrarTabela(tipo) {
     renderizarTabelas();
 }
 
-// A função inicializarSistema() será chamada na Parte 7
+function limparFiltroAPAC() {
+    document.getElementById('filtroDataInicioAPAC').value = '';
+    document.getElementById('filtroDataFimAPAC').value = '';
+    filtrarTabela('apac');
+}
+
+function limparFiltroAPACS() {
+    document.getElementById('filtroDataInicioAPACS').value = '';
+    document.getElementById('filtroDataFimAPACS').value = '';
+    filtrarTabela('apacs-geradas');
+}
+
+// ============================================
+// FIM DA PARTE 6 — Continua na Parte 7
+// ============================================
+
+// ============================================
+// MODAL FECHAR OCI
+// ============================================
+function abrirModalFecharOCI(id) {
+    if (!['admin', 'admin_apac'].includes(usuarioLogado.tipo)) {
+        toast('❌ Apenas Admin ou Admin APAC podem fechar OCI!', 'error');
+        return;
+    }
+    let registro = consultas.find(c => c.id === id);
+    if (!registro) {
+        const grupo = gruposOCI.find(g => (g.p && g.p.id === id) || (g.r && g.r.id === id));
+        if (grupo) registro = grupo.r || grupo.p;
+    }
+    if (!registro) { toast('❌ Registro não encontrado!', 'error'); return; }
+
+    const pac = pacientes.find(x => x.id === registro.paciente_id) || {};
+    const esp = especialidades.find(e => e.id === registro.especialidade_id) || {};
+    const nomePac = registro.nome_paciente || pac.nome || '—';
+
+    document.getElementById('fecharOCIId').value = id;
+    document.getElementById('fecharOCINumero').textContent = registro.numero_solicitacao || id;
+    document.getElementById('fecharOCIPaciente').textContent = nomePac;
+    document.getElementById('fecharOCIEsp').textContent = (esp.icone || '') + ' ' + (esp.nome || '—');
+
+    document.querySelector('input[name="opcaoFechar"][value="sem_apac"]').checked = true;
+    document.getElementById('fecharOCINumeroAPAC').value = '';
+    document.getElementById('fecharOCIDataAPAC').value = new Date().toISOString().split('T')[0];
+    toggleCampoAPAC();
+    document.getElementById('modalFecharOCI').classList.add('show');
+}
+
+async function confirmarFecharOCI() {
+    if (!['admin', 'admin_apac'].includes(usuarioLogado.tipo)) return;
+    const id = parseInt(document.getElementById('fecharOCIId').value);
+    const opcao = document.querySelector('input[name="opcaoFechar"]:checked').value;
+
+    if (opcao === 'com_apac') {
+        const numeroAPAC = document.getElementById('fecharOCINumeroAPAC').value.trim();
+        if (!numeroAPAC) {
+            toast('❌ Informe o Nº da APAC!', 'warning');
+            document.getElementById('fecharOCINumeroAPAC').focus();
+            return;
+        }
+        const limpo = numeroAPAC.replace(/\D/g, '');
+        if (limpo.length !== 13 || limpo[4] !== '7') {
+            toast('❌ Nº APAC inválido. Deve ter 13 dígitos e o 5º dígito deve ser 7.', 'error');
+            return;
+        }
+    }
+
+    showLoading();
+    try {
+        const hoje = new Date().toISOString().split('T')[0];
+        let idParaAtualizar = id;
+        const grupo = gruposOCI.find(g => (g.p && g.p.id === id) || (g.r && g.r.id === id));
+        if (grupo && grupo.p) idParaAtualizar = grupo.p.id;
+
+        let updateData = {
+            status: opcao === 'com_apac' ? 'apac_gerada' : 'oci_fechada',
+            data_fechamento: hoje,
+            usuario_cadastrou: usuarioLogado.nome,
+            updated_at: new Date().toISOString()
+        };
+
+        if (opcao === 'com_apac') {
+            updateData.numero_apac = document.getElementById('fecharOCINumeroAPAC').value.trim();
+            const dataAPACInput = document.getElementById('fecharOCIDataAPAC').value;
+            updateData.data_apac = dataAPACInput || hoje;
+            updateData.data_emissao_apac = dataAPACInput || hoje;
+            updateData.usuario_gerou_apac = usuarioLogado.nome;
+        }
+
+        const { error } = await supabaseClient.from('linha_cuidado').update(updateData).eq('id', idParaAtualizar);
+        hideLoading();
+
+        if (error) { toast('❌ Erro ao fechar OCI: ' + error.message, 'error'); return; }
+
+        toast(opcao === 'com_apac' ? '✅ OCI Fechada e APAC Registrada!' : '✅ OCI Fechada!', 'success');
+        fecharModal('modalFecharOCI');
+        await carregarDadosSupabase();
+    } catch(e) {
+        hideLoading();
+        toast('❌ Erro inesperado: ' + e.message, 'error');
+    }
+}
+
+// ============================================
+// MODAL ESTORNAR OCI
+// ============================================
+function abrirModalEstornarOCI(id, statusAtual) {
+    if (!['admin', 'admin_apac'].includes(usuarioLogado.tipo)) {
+        toast('❌ Apenas Admin ou Admin APAC podem estornar!', 'error');
+        return;
+    }
+    let textoExplicativo = '';
+    if (statusAtual === 'apac_gerada') {
+        textoExplicativo = 'Tem certeza que deseja estornar esta APAC?';
+        document.getElementById('estornarOCIInfo').textContent = '↩️ Volta para: OCI FECHADA (mantém data de fechamento)';
+    } else if (statusAtual === 'oci_fechada') {
+        textoExplicativo = 'Tem certeza que deseja reabrir esta OCI?';
+        document.getElementById('estornarOCIInfo').textContent = '↩️ Volta para: RETORNO RECEPCIONADO';
+    } else {
+        toast('❌ Este status não pode ser estornado!', 'error');
+        return;
+    }
+    document.getElementById('estornarOCITexto').textContent = textoExplicativo;
+    document.getElementById('estornarOCIId').value = id;
+    document.getElementById('estornarOCIStatusAtual').value = statusAtual;
+    document.getElementById('modalEstornarOCI').classList.add('show');
+}
+
+async function confirmarEstornarOCI() {
+    if (!['admin', 'admin_apac'].includes(usuarioLogado.tipo)) return;
+    const id = parseInt(document.getElementById('estornarOCIId').value);
+    const statusAtual = document.getElementById('estornarOCIStatusAtual').value;
+
+    let idParaAtualizar = id;
+    const grupo = gruposOCI.find(g => (g.p && g.p.id === id) || (g.r && g.r.id === id));
+    if (grupo && grupo.p) idParaAtualizar = grupo.p.id;
+
+    let updateData = { usuario_cadastrou: usuarioLogado.nome, updated_at: new Date().toISOString() };
+    if (statusAtual === 'apac_gerada') {
+        updateData.status = 'oci_fechada';
+        updateData.numero_apac = null;
+        updateData.data_apac = null;
+        updateData.data_emissao_apac = null;
+        updateData.usuario_gerou_apac = null;
+    } else if (statusAtual === 'oci_fechada') {
+        updateData.status = 'retorno_recepcionado';
+        updateData.data_fechamento = null;
+    }
+
+    showLoading();
+    const { error } = await supabaseClient.from('linha_cuidado').update(updateData).eq('id', idParaAtualizar);
+    hideLoading();
+
+    if (error) { toast('❌ Erro ao estornar: ' + error.message, 'error'); return; }
+    toast('↩️ OCI estornada com sucesso!', 'success');
+    fecharModal('modalEstornarOCI');
+    await carregarDadosSupabase();
+}
+
+// ============================================
+// GRÁFICOS (CHART.JS)
+// ============================================
+function renderizarGraficos() {
+    if (typeof Chart === 'undefined') return;
+    Object.values(charts).forEach(c => { try { c.destroy(); } catch(e) {} });
+
+    const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const hoje = new Date();
+    const ml = [];
+    for (let i = 5; i >= 0; i--) ml.push(meses[new Date(hoje.getFullYear(), hoje.getMonth() - i, 1).getMonth()]);
+
+    const c1 = document.getElementById('chartPerformance');
+    if (c1) {
+        const porMes = {};
+        ml.forEach(m => porMes[m] = 0);
+        consultas.filter(c => ['oci_fechada', 'apac_gerada'].includes(c.status)).forEach(c => {
+            if (c.data_fechamento) {
+                try {
+                    const m = new Date(String(c.data_fechamento).split('T')[0] + 'T12:00:00').getMonth();
+                    if (porMes[meses[m]] !== undefined) porMes[meses[m]]++;
+                } catch(e) {}
+            }
+        });
+        charts.p = new Chart(c1.getContext('2d'), {
+            type: 'line',
+            data: { labels: ml, datasets: [{ label: 'OCIs Fechadas', data: ml.map(m => porMes[m] || 0), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.08)', borderWidth: 3, fill: true, tension: 0.4, pointRadius: 6, pointBackgroundColor: '#fff', pointBorderColor: '#3b82f6', pointBorderWidth: 3 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top' } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
+        });
+    }
+
+    const c2 = document.getElementById('chartSpecialty');
+    if (c2) {
+        const por = {};
+        gruposOCI.forEach(g => {
+            const e = especialidades.find(x => x.id === g.especialidade_id);
+            const nome = e ? e.nome : 'Outros';
+            por[nome] = (por[nome] || 0) + 1;
+        });
+        const labels = Object.keys(por).length > 0 ? Object.keys(por) : ['Sem dados'];
+        const values = Object.keys(por).length > 0 ? Object.values(por) : [1];
+        const colors = ['#3b82f6','#8b5cf6','#ef4444','#f59e0b','#10b981','#ec4899','#06b6d4','#f97316'];
+        charts.s = new Chart(c2.getContext('2d'), {
+            type: 'doughnut',
+            data: { labels, datasets: [{ data: values, backgroundColor: colors.slice(0, labels.length), borderWidth: 2, borderColor: '#fff' }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { font: { size: 10, weight: 'bold' }, padding: 10 } } } }
+        });
+    }
+
+    const c3 = document.getElementById('chartComparecimento');
+    if (c3) {
+        const compareceu = gruposOCI.filter(g => ['recepcionada','atendida','aguardando_exame','apto_retorno','retorno_agendado','retorno_recepcionado','oci_fechada','apac_gerada'].includes(g.statusConsolidado)).length;
+        const faltou = gruposOCI.filter(g => ['faltou','retorno_faltou'].includes(g.statusConsolidado)).length;
+        const cancel = gruposOCI.filter(g => ['cancelada','transferida'].includes(g.statusConsolidado)).length;
+        charts.cc = new Chart(c3.getContext('2d'), {
+            type: 'bar',
+            data: { labels: ['Compareceu', 'Faltou', 'Cancel./Transf.'], datasets: [{ label: 'Grupos OCI', data: [compareceu, faltou, cancel], backgroundColor: ['#10b981','#f59e0b','#ef4444'], borderRadius: 8, borderSkipped: false, barPercentage: 0.6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
+        });
+    }
+
+    const c4 = document.getElementById('chartStatus');
+    if (c4) {
+        const sc = {};
+        gruposOCI.forEach(g => { const st = getStatusBadge(g.statusConsolidado).t; sc[st] = (sc[st] || 0) + 1; });
+        const labelsSt = Object.keys(sc).length > 0 ? Object.keys(sc) : ['Sem dados'];
+        const valuesSt = Object.keys(sc).length > 0 ? Object.values(sc) : [1];
+        const colorsSt = ['#3b82f6','#f59e0b','#10b981','#6366f1','#14b8a6','#8b5cf6','#f97316','#ef4444'];
+        charts.st = new Chart(c4.getContext('2d'), {
+            type: 'doughnut',
+            data: { labels: labelsSt, datasets: [{ data: valuesSt, backgroundColor: colorsSt.slice(0, labelsSt.length), borderWidth: 2, borderColor: '#fff' }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { display: true, position: 'bottom', labels: { usePointStyle: true, font: { size: 9, weight: 'bold' }, padding: 8 } } } }
+        });
+    }
+
+    const c5 = document.getElementById('chartOCIsFechadasMes');
+    if (c5) {
+        const porMesOCI = {};
+        ml.forEach(m => porMesOCI[m] = 0);
+        consultas.filter(c => ['oci_fechada', 'apac_gerada'].includes(c.status)).forEach(c => {
+            if (c.data_fechamento) {
+                try { const m = new Date(String(c.data_fechamento).split('T')[0] + 'T12:00:00').getMonth(); if (porMesOCI[meses[m]] !== undefined) porMesOCI[meses[m]]++; } catch(e) {}
+            }
+        });
+        charts.ociMes = new Chart(c5.getContext('2d'), {
+            type: 'bar',
+            data: { labels: ml, datasets: [{ label: 'OCIs Fechadas', data: ml.map(m => porMesOCI[m] || 0), backgroundColor: '#10b981', borderRadius: 8, borderSkipped: false, barPercentage: 0.7 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top' } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
+        });
+    }
+
+    const c6 = document.getElementById('chartAPACsGeradasMes');
+    if (c6) {
+        const porMesAPAC = {};
+        ml.forEach(m => porMesAPAC[m] = 0);
+        consultas.filter(c => c.status === 'apac_gerada').forEach(c => {
+            if (c.data_apac) {
+                try { const m = new Date(String(c.data_apac).split('T')[0] + 'T12:00:00').getMonth(); if (porMesAPAC[meses[m]] !== undefined) porMesAPAC[meses[m]]++; } catch(e) {}
+            }
+        });
+        charts.apacMes = new Chart(c6.getContext('2d'), {
+            type: 'bar',
+            data: { labels: ml, datasets: [{ label: 'APAC´s Geradas', data: ml.map(m => porMesAPAC[m] || 0), backgroundColor: '#6366f1', borderRadius: 8, borderSkipped: false, barPercentage: 0.7 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top' } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
+        });
+    }
+}
+
+// ============================================
+// CARDS E INDICADORES
+// ============================================
+function atualizarCardsVisaoGeral() {
+    const statsGrid = document.getElementById('statsGrid');
+    if (!statsGrid) return;
+
+    const fe = document.getElementById('filtroVisaoEspecialidade')?.value || '';
+    let grupos = gruposOCI.slice();
+    if (fe) grupos = grupos.filter(g => g.especialidade_id == parseInt(fe));
+
+    const emAnd = grupos.filter(g => g.statusConsolidado === 'recepcionada').length;
+    const atend = grupos.filter(g => g.statusConsolidado === 'atendida').length;
+    const agEx = grupos.filter(g => g.statusConsolidado === 'aguardando_exame').length;
+    const aptos = grupos.filter(g => g.statusConsolidado === 'apto_retorno').length;
+    const retRec = grupos.filter(g => g.statusConsolidado === 'retorno_recepcionado').length;
+    const ociFec = grupos.filter(g => g.statusConsolidado === 'oci_fechada').length;
+    const apacG = grupos.filter(g => g.statusConsolidado === 'apac_gerada').length;
+    const falt1 = grupos.filter(g => g.statusConsolidado === 'faltou').length;
+    const faltRet = grupos.filter(g => g.statusConsolidado === 'retorno_faltou').length;
+    const canc = grupos.filter(g => g.statusConsolidado === 'cancelada').length;
+    const transf = grupos.filter(g => g.statusConsolidado === 'transferida').length;
+
+    statsGrid.innerHTML =
+        `<div class="bg-white p-4 rounded-2xl shadow-sm card-blue text-center"><p class="text-slate-500 text-[10px] font-bold uppercase">OCI Aberta</p><h3 class="text-2xl font-extrabold mt-1">${emAnd + atend + agEx}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm card-cyan text-center"><p class="text-slate-500 text-[10px] font-bold uppercase">Aptos Retorno</p><h3 class="text-2xl font-extrabold mt-1">${aptos}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm card-teal text-center"><p class="text-slate-500 text-[10px] font-bold uppercase">Ret. Recep.</p><h3 class="text-2xl font-extrabold mt-1">${retRec}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm card-purple text-center"><p class="text-slate-500 text-[10px] font-bold uppercase">OCIs Fechadas</p><h3 class="text-2xl font-extrabold mt-1">${ociFec}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm card-indigo text-center"><p class="text-slate-500 text-[10px] font-bold uppercase">APAC´s</p><h3 class="text-2xl font-extrabold mt-1">${apacG}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm card-rose text-center"><p class="text-slate-500 text-[10px] font-bold uppercase">Abs. 1ª</p><h3 class="text-2xl font-extrabold mt-1">${falt1}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm" style="border-left:5px solid #dc2626;text-align:center;"><p class="text-slate-500 text-[10px] font-bold uppercase">Abs. Ret.</p><h3 class="text-2xl font-extrabold mt-1">${faltRet}</h3></div>` +
+        `<div class="bg-white p-4 rounded-2xl shadow-sm" style="border-left:5px solid #64748b;text-align:center;"><p class="text-slate-500 text-[10px] font-bold uppercase">Cancel./Transf.</p><h3 class="text-2xl font-extrabold mt-1">${canc + transf}</h3></div>`;
+}
+
+function atualizarLinhaProducao() {
+    const lp = document.getElementById('linhaProducao');
+    if (!lp) return;
+
+    const emAnd = gruposOCI.filter(g => g.statusConsolidado === 'recepcionada').length;
+    const atend = gruposOCI.filter(g => g.statusConsolidado === 'atendida').length;
+    const agEx = gruposOCI.filter(g => g.statusConsolidado === 'aguardando_exame').length;
+    const aptos = gruposOCI.filter(g => g.statusConsolidado === 'apto_retorno').length;
+    const retAgd = gruposOCI.filter(g => g.statusConsolidado === 'retorno_agendado').length;
+    const retRec = gruposOCI.filter(g => g.statusConsolidado === 'retorno_recepcionado').length;
+    const ociFec = gruposOCI.filter(g => g.statusConsolidado === 'oci_fechada').length;
+    const apacG = gruposOCI.filter(g => g.statusConsolidado === 'apac_gerada').length;
+
+    lp.innerHTML =
+        `<div class="linha-producao-step bg-blue-100 text-blue-700">📋 OCI Aberta: <b>${emAnd + atend + agEx}</b></div><span class="text-slate-300 font-bold">→</span>` +
+        `<div class="linha-producao-step bg-cyan-100 text-cyan-700">✅ Aptos: <b>${aptos}</b></div><span class="text-slate-300 font-bold">→</span>` +
+        `<div class="linha-producao-step bg-indigo-100 text-indigo-700">📅 Agendados: <b>${retAgd}</b></div><span class="text-slate-300 font-bold">→</span>` +
+        `<div class="linha-producao-step bg-teal-100 text-teal-700">📋 Recepcionados: <b>${retRec}</b></div><span class="text-slate-300 font-bold">→</span>` +
+        `<div class="linha-producao-step bg-emerald-100 text-emerald-700">✔️ Fechada: <b>${ociFec}</b></div><span class="text-slate-300 font-bold">→</span>` +
+        `<div class="linha-producao-step bg-purple-100 text-purple-700">📑 APAC: <b>${apacG}</b></div>`;
+}
+
+function atualizarIndicadores() {
+    const totalGrupos = gruposOCI.length;
+    const ociFec = gruposOCI.filter(g => ['oci_fechada', 'apac_gerada'].includes(g.statusConsolidado)).length;
+    const pct = totalGrupos > 0 ? Math.round((ociFec / totalGrupos) * 100) : 0;
+
+    const el1 = document.getElementById('indTaxaComparecimento');
+    if (el1) el1.textContent = pct + '%';
+    const el2 = document.getElementById('indTempoMedio');
+    if (el2) el2.textContent = '14 dias';
+    const el3 = document.getElementById('indRetornosRealizados');
+    if (el3) el3.textContent = gruposOCI.filter(g => g.statusConsolidado === 'retorno_recepcionado').length;
+
+    const pendentes = gruposOCI.filter(g => {
+        if (['oci_fechada','apac_gerada','faltou','retorno_faltou','cancelada','transferida'].includes(g.statusConsolidado)) return false;
+        if (!g.p || !g.p.data_agendada) return false;
+        const dias = calcularDias(g.p.data_agendada, getHoje());
+        const esp = especialidades.find(x => x.id === g.especialidade_id) || {};
+        return dias > (esp.prazo_retorno_dias || 60);
+    });
+
+    const el4 = document.getElementById('indOCIsPendentes');
+    if (el4) el4.textContent = pendentes.length;
+    const el5 = document.getElementById('alertCount');
+    if (el5) el5.textContent = pendentes.length;
+}
+
+// ============================================
+// EXPORTAÇÃO EXCEL
+// ============================================
+function exportarExcel(tipo) {
+    const dados = getDadosFiltrados(tipo);
+    if (dados.length === 0) { toast('⚠️ Nenhum dado para exportar!', 'warning'); return; }
+
+    const exportData = dados.map(item => {
+        if (item.p) {
+            const p = item.p;
+            const r = item.r;
+            const pac = pacientes.find(x => x.id === p.paciente_id) || {};
+            const esp = especialidades.find(e => e.id === p.especialidade_id) || {};
+            return {
+                'Nº Solicitação 1ª': p.numero_solicitacao || '',
+                'Nº Solicitação Retorno': r ? (r.numero_solicitacao || '') : '',
+                'Prontuário': p.prontuario || pac.prontuario || '',
+                'Paciente': p.nome_paciente || pac.nome || '',
+                'CPF': p.cpf_paciente || pac.cpf || '',
+                'Especialidade': esp.nome || '',
+                'Status': item.statusConsolidado || '',
+                'Data 1ª Cons': p.data_agendada || '',
+                'Data Retorno Agendada': r ? (r.data_agendada || '') : '',
+                'Data Fechamento': p.data_fechamento || '',
+                'UBS': p.unidade_basica_saude || '',
+                'Nº APAC': p.numero_apac || ''
+            };
+        }
+        const pac = pacientes.find(x => x.id === item.paciente_id) || {};
+        const esp = especialidades.find(e => e.id === item.especialidade_id) || {};
+        const row = {
+            'Nº Solicitação': item.numero_solicitacao || '',
+            'Prontuário': item.prontuario || pac.prontuario || '',
+            'Paciente': item.nome_paciente || pac.nome || '',
+            'CPF': item.cpf_paciente || pac.cpf || '',
+            'Especialidade': esp.nome || '',
+            'Status': item.status || '',
+            'Data Agendada': item.data_agendada || '',
+            'UBS': item.unidade_basica_saude || ''
+        };
+        if (tipo === 'monitoramento-exames') {
+            row['Exame'] = item.codigo_exame + ' - ' + item.nome_exame;
+            row['Data Solicitação'] = item.data_solicitacao_exame || '';
+            row['Data Realização'] = item.data_realizacao_exame || '';
+            row['Status Exame'] = item.status_exame || '';
+        }
+        return row;
+    });
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, tipo.replace(/-/g, '_').substring(0, 31));
+    XLSX.writeFile(wb, 'relatorio_' + tipo.replace(/-/g, '_') + '_' + getHoje() + '.xlsx');
+    toast('✅ Exportado: ' + exportData.length + ' registros', 'success');
+}
+
+// ============================================
+// ADMIN (básico)
+// ============================================
+function abrirModalAdmin() {
+    if (!usuarioLogado) { toast('❌ Faça login primeiro!', 'error'); return; }
+    if (usuarioLogado.tipo !== 'admin') { toast('❌ Apenas Administradores!', 'error'); return; }
+    document.getElementById('modalAdmin').classList.add('show');
+    switchAdminTab('usuarios');
+    renderizarListaUsuarios();
+    carregarSelectsMigracao();
+}
+
+function switchAdminTab(tabId) {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        b.classList.remove('text-purple-600', 'border-b-2', 'border-purple-600');
+        b.classList.add('text-slate-400');
+    });
+    const tb = document.getElementById('adminTab-' + tabId);
+    if (tb) tb.classList.add('text-purple-600', 'border-b-2', 'border-purple-600');
+    document.querySelectorAll('.admin-content').forEach(c => { c.classList.add('hidden'); });
+    const ct = document.getElementById('adminContent-' + tabId);
+    if (ct) ct.classList.remove('hidden');
+    if (tabId === 'logs') renderizarLogs();
+    if (tabId === 'migracao') { carregarSelectsMigracao(); renderizarTabelaAPAC(); }
+}
+
+async function renderizarListaUsuarios() {
+    const tbody = document.getElementById('adminTabelaUsuarios');
+    if (!tbody) return;
+    const busca = (document.getElementById('adminBuscaUsuario')?.value || '').toLowerCase();
+    try {
+        const { data, error } = await supabaseClient.rpc('listar_usuarios_seguro');
+        if (error) throw error;
+        let lista = (data?.usuarios || []).filter(u => !busca || (u.nome || '').toLowerCase().includes(busca) || (u.cpf || '').includes(busca));
+        if (!lista.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-bold">Nenhum usuário encontrado</td></tr>'; return; }
+        tbody.innerHTML = lista.map(u => `<tr class="hover:bg-slate-50 border-t">
+            <td class="px-3 py-2 font-bold text-sm">${u.nome || ''}</td>
+            <td class="px-3 py-2 text-sm font-mono">${formatarCPF(u.cpf)}</td>
+            <td class="px-3 py-2 text-sm">${u.email || '—'}</td>
+            <td class="px-3 py-2 text-sm">${u.unidade_saude || '—'}</td>
+            <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold ${u.tipo === 'admin' ? 'bg-purple-100 text-purple-600' : u.tipo === 'admin_apac' ? 'bg-indigo-100 text-indigo-600' : 'bg-blue-100 text-blue-600'}">${u.tipo === 'admin' ? '👑 Admin' : u.tipo === 'admin_apac' ? '📑 Admin APAC' : '👤 Usuário'}</span></td>
+            <td class="px-3 py-2"><button onclick="excluirUsuario('${u.id}')" class="text-rose-600 text-xs font-bold">🗑️</button></td>
+        </tr>`).join('');
+    } catch(err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-rose-600 font-bold">❌ ${err.message}</td></tr>`;
+    }
+}
+
+async function renderizarLogs() {
+    const tbody = document.getElementById('adminTabelaLogs');
+    if (!tbody) return;
+    try {
+        const { data, error } = await supabaseClient.from('logs_auditoria').select('*').order('data_hora', { ascending: false }).limit(100);
+        if (error) throw error;
+        if (!data?.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400 font-bold">Nenhum log encontrado</td></tr>'; return; }
+        tbody.innerHTML = data.map(l => `<tr class="hover:bg-slate-50 border-t">
+            <td class="px-3 py-2 text-xs whitespace-nowrap">${formatarDataHora(l.data_hora)}</td>
+            <td class="px-3 py-2 text-xs font-bold">${l.usuario_nome || 'Sistema'}</td>
+            <td class="px-3 py-2 text-xs"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">${l.acao}</span></td>
+            <td class="px-3 py-2 text-xs">${l.descricao || '—'}</td>
+        </tr>`).join('');
+    } catch(err) { tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-rose-600 font-bold">❌ ${err.message}</td></tr>`; }
+}
+
+function carregarSelectsMigracao() {}
+function renderizarTabelaAPAC() {}
+function cadastrarUsuarioAdmin() { toast('Função será implementada no próximo passo', 'info'); }
+function salvarEdicaoUsuario() { toast('Função será implementada no próximo passo', 'info'); }
+function excluirUsuario() { toast('Função será implementada no próximo passo', 'info'); }
+function migrarUsuarioParaAPAC() { toast('Função será implementada no próximo passo', 'info'); }
+function reverterUsuarioParaAdmin() { toast('Função será implementada no próximo passo', 'info'); }
+function migrarMeuPerfilAdminAPAC() { toast('Função será implementada no próximo passo', 'info'); }
+function abrirModalRelatorioAPAC() { document.getElementById('modalRelatorioAPAC').classList.add('show'); }
+function gerarRelatorioAPAC() { toast('Função será implementada no próximo passo', 'info'); }
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+function inicializarSistema() {
+    const selNovo = document.getElementById('adminNovoUbs');
+    const selEdit = document.getElementById('editUsuarioUbs');
+    const optionsUBS = '<option value="">Selecione a UBS</option>' + listaUBS.map(u => `<option value="${u}">${u}</option>`).join('');
+    if (selNovo) selNovo.innerHTML = optionsUBS;
+    if (selEdit) selEdit.innerHTML = optionsUBS;
+
+    carregarDadosSupabase();
+
+    setInterval(() => {
+        if (usuarioLogado) carregarDadosSupabase();
+    }, 60000);
+}
+
+// Fecha o script e o body
+</script>
+</body>
+</html>
