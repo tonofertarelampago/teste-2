@@ -808,11 +808,11 @@
     </div>
 </div>
 
-<!-- ABA 6: 1ª CONSULTA RECEPCIONADAS / ATENDIDAS -->
+<!-- ABA 6: 1ª CONSULTA RECEPCIONADAS / ATENDIDAS (Consolidado) -->
 <div id="content-primeira-consulta" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
-            <h3 class="text-lg font-bold">🆕 1ª Consulta Recepcionadas / Atendidas</h3>
+            <h3 class="text-lg font-bold">🆕 1ª Consulta Recep. / Atend. (Consolidado)</h3>
             <div class="flex gap-2 flex-wrap">
                 <input type="text" id="buscaPrimeiraConsulta" placeholder="Buscar..." class="px-3 py-2 border rounded-xl text-sm w-48" oninput="filtrarTabela('primeira-consulta')">
                 <select id="paginaPrimeiraConsulta" class="px-3 py-2 border rounded-xl text-sm filter-select-custom" onchange="mudarPagina('primeira-consulta')">
@@ -842,6 +842,73 @@
     </div>
 </div>
 
+<!-- ABA 6A: 1ª CONSULTA RECEPCIONADAS -->
+<div id="content-primeira-consulta-recepcionadas" class="tab-content space-y-4">
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+        <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
+            <h3 class="text-lg font-bold">👤 1ª Consulta Recepcionadas</h3>
+            <div class="flex gap-2 flex-wrap">
+                <input type="text" id="buscaPrimeiraConsultaRecepcionadas" placeholder="Buscar..." class="px-3 py-2 border rounded-xl text-sm w-48" oninput="filtrarTabela('primeira-consulta-recepcionadas')">
+                <select id="paginaPrimeiraConsultaRecepcionadas" class="px-3 py-2 border rounded-xl text-sm filter-select-custom" onchange="mudarPagina('primeira-consulta-recepcionadas')">
+                    <option value="15">15</option><option value="30">30</option><option value="50">50</option><option value="100" selected>100</option>
+                </select>
+                <button onclick="exportarExcel('primeira-consulta-recepcionadas')" class="bg-cyan-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-cyan-700"><i class="fas fa-download"></i> Excel</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full tabela-colunas text-sm">
+                <thead><tr class="bg-slate-50">
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Nº Solic 1ª</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Pront</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Operador</th>
+                </tr></thead>
+                <tbody id="tabelaPrimeiraConsultaRecepcionadas"></tbody>
+            </table>
+        </div>
+        <div class="p-4 border-t" id="paginacaoPrimeiraConsultaRecepcionadas"></div>
+    </div>
+</div>
+
+<!-- ABA 6B: 1ª CONSULTA ATENDIDAS -->
+<div id="content-primeira-consulta-atendidas" class="tab-content space-y-4">
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+        <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
+            <h3 class="text-lg font-bold">👨‍⚕️ 1ª Consulta Atendidas</h3>
+            <div class="flex gap-2 flex-wrap">
+                <input type="text" id="buscaPrimeiraConsultaAtendidas" placeholder="Buscar..." class="px-3 py-2 border rounded-xl text-sm w-48" oninput="filtrarTabela('primeira-consulta-atendidas')">
+                <select id="paginaPrimeiraConsultaAtendidas" class="px-3 py-2 border rounded-xl text-sm filter-select-custom" onchange="mudarPagina('primeira-consulta-atendidas')">
+                    <option value="15">15</option><option value="30">30</option><option value="50">50</option><option value="100" selected>100</option>
+                </select>
+                <button onclick="exportarExcel('primeira-consulta-atendidas')" class="bg-teal-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-teal-700"><i class="fas fa-download"></i> Excel</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full tabela-colunas text-sm">
+                <thead><tr class="bg-slate-50">
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Nº Solic 1ª</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Pront</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Operador</th>
+                </tr></thead>
+                <tbody id="tabelaPrimeiraConsultaAtendidas"></tbody>
+            </table>
+        </div>
+        <div class="p-4 border-t" id="paginacaoPrimeiraConsultaAtendidas"></div>
+    </div>
+</div>
 <!-- ABA 7: APTOS PARA RETORNO -->
 <div id="content-aptos-retorno" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
