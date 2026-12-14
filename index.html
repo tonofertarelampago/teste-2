@@ -1840,6 +1840,22 @@ function gerarLinhaTabela(tipo, item) {
         </tr>`;
     }
 
+        if (tipo === 'primeira-consulta-recepcionadas' || tipo === 'primeira-consulta-atendidas') {
+        const st = getStatusBadge(p.status);
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
+            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
+            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
+            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
+            <td class="px-2 py-2 text-sm font-bold text-cyan-700 text-left">${formatarData(p.data_agendada)}</td>
+            <td class="px-2 py-2 text-sm font-bold text-indigo-700 text-left">${p.operador_agendamento || '—'}</td>
+        </tr>`;
+    }
+
     if (tipo === 'primeira-consulta') {
         const st = getStatusBadge(p.status);
         return `<tr class="hover:bg-slate-50 border-b">
