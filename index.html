@@ -1337,13 +1337,16 @@ function switchTab(tabId) {
     if (sidebarItem) sidebarItem.classList.add('active');
 
     const titles = {
-        'logica-indicadores': 'Lógica e Indicadores', 'visao-geral': 'Visão Geral',
-        'monitoramento': 'Monitoramento de Pacientes', 'monitoramento-exames': 'Monitoramento de Exames',
-        'primeira-consulta-agendadas': '1ª Consulta Agendadas', 'primeira-consulta': '1ª Consulta Recepcionadas',
-        'aptos-retorno': 'Aptos para Retorno', 'retornos-agendados': 'Retornos Agendados',
-        'retornos-recepcionados': 'Retornos Recepcionados', 'absenteismo-1consulta': 'Absenteísmo - 1ª Consulta',
-        'absenteismo-retorno': 'Absenteísmo - Retorno', 'apac': 'OCI\'s Fechadas', 'apacs-geradas': 'APAC\'s Geradas'
-    };
+    'logica-indicadores': 'Lógica e Indicadores', 'visao-geral': 'Visão Geral',
+    'monitoramento': 'Monitoramento de Pacientes', 'monitoramento-exames': 'Monitoramento de Exames',
+    'primeira-consulta-agendadas': '1ª Consulta Agendadas',
+    'primeira-consulta-recepcionadas': '1ª Consulta Recepcionadas',
+    'primeira-consulta-atendidas': '1ª Consulta Atendidas',
+    'primeira-consulta': '1ª Consulta Recep./Atend. (Consolidado)',
+    'aptos-retorno': 'Aptos para Retorno', 'retornos-agendados': 'Retornos Agendados',
+    'retornos-recepcionados': 'Retornos Recepcionados', 'absenteismo-1consulta': 'Absenteísmo - 1ª Consulta',
+    'absenteismo-retorno': 'Absenteísmo - Retorno', 'apac': 'OCI\'s Fechadas', 'apacs-geradas': 'APAC\'s Geradas'
+};
     document.getElementById('headerTitle').textContent = titles[tabId] || tabId;
 
     if (window.innerWidth <= 1024) {
