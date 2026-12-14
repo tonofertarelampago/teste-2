@@ -1988,8 +1988,7 @@ function getNomesExames(item) {
 }
 
 function renderizarTabelas() {
-    const tipos = ['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'];
-
+    const tipos = ['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta-recepcionadas','primeira-consulta-atendidas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'];
     tipos.forEach(function(tipo) {
         const dados = getDadosFiltrados(tipo);
         const totalPag = Math.ceil(dados.length / itensPorPagina[tipo]) || 1;
@@ -1998,19 +1997,25 @@ function renderizarTabelas() {
         const pag = dados.slice(inicio, inicio + itensPorPagina[tipo]);
 
         const tid = {
-            'monitoramento':'tabelaMonitoramento','monitoramento-exames':'tabelaMonitoramentoExames',
-            'primeira-consulta-agendadas':'tabelaPrimeiraConsultaAgendadas','primeira-consulta':'tabelaPrimeiraConsulta',
-            'aptos-retorno':'tabelaAptosRetorno','retornos-agendados':'tabelaRetornosAgendados',
-            'retornos-recepcionados':'tabelaRetornosRecepcionados','absenteismo-1consulta':'tabelaAbsenteismo1Consulta',
-            'absenteismo-retorno':'tabelaAbsenteismoRetorno','apac':'tabelaAPAC','apacs-geradas':'tabelaAPACSGeradas'
-        };
-        const pid = {
-            'monitoramento':'paginacaoMonitoramento','monitoramento-exames':'paginacaoMonitoramentoExames',
-            'primeira-consulta-agendadas':'paginacaoPrimeiraConsultaAgendadas','primeira-consulta':'paginacaoPrimeiraConsulta',
-            'aptos-retorno':'paginacaoAptosRetorno','retornos-agendados':'paginacaoRetornosAgendados',
-            'retornos-recepcionados':'paginacaoRetornosRecepcionados','absenteismo-1consulta':'paginacaoAbsenteismo1Consulta',
-            'absenteismo-retorno':'paginacaoAbsenteismoRetorno','apac':'paginacaoAPAC','apacs-geradas':'paginacaoAPACSGeradas'
-        };
+    'monitoramento':'tabelaMonitoramento','monitoramento-exames':'tabelaMonitoramentoExames',
+    'primeira-consulta-agendadas':'tabelaPrimeiraConsultaAgendadas',
+    'primeira-consulta-recepcionadas':'tabelaPrimeiraConsultaRecepcionadas',
+    'primeira-consulta-atendidas':'tabelaPrimeiraConsultaAtendidas',
+    'primeira-consulta':'tabelaPrimeiraConsulta',
+    'aptos-retorno':'tabelaAptosRetorno','retornos-agendados':'tabelaRetornosAgendados',
+    'retornos-recepcionados':'tabelaRetornosRecepcionados','absenteismo-1consulta':'tabelaAbsenteismo1Consulta',
+    'absenteismo-retorno':'tabelaAbsenteismoRetorno','apac':'tabelaAPAC','apacs-geradas':'tabelaAPACSGeradas'
+};
+const pid = {
+    'monitoramento':'paginacaoMonitoramento','monitoramento-exames':'paginacaoMonitoramentoExames',
+    'primeira-consulta-agendadas':'paginacaoPrimeiraConsultaAgendadas',
+    'primeira-consulta-recepcionadas':'paginacaoPrimeiraConsultaRecepcionadas',
+    'primeira-consulta-atendidas':'paginacaoPrimeiraConsultaAtendidas',
+    'primeira-consulta':'paginacaoPrimeiraConsulta',
+    'aptos-retorno':'paginacaoAptosRetorno','retornos-agendados':'paginacaoRetornosAgendados',
+    'retornos-recepcionados':'paginacaoRetornosRecepcionados','absenteismo-1consulta':'paginacaoAbsenteismo1Consulta',
+    'absenteismo-retorno':'paginacaoAbsenteismoRetorno','apac':'paginacaoAPAC','apacs-geradas':'paginacaoAPACSGeradas'
+};
 
         const tEl = document.getElementById(tid[tipo]);
         const pEl = document.getElementById(pid[tipo]);
@@ -2033,13 +2038,16 @@ function renderizarTabelas() {
 }
 
 function mudarPagina(tipo) {
-    const map = {
-        'monitoramento':'paginaMonitoramento','monitoramento-exames':'paginaMonitoramentoExames',
-        'primeira-consulta-agendadas':'paginaPrimeiraConsultaAgendadas','primeira-consulta':'paginaPrimeiraConsulta',
-        'aptos-retorno':'paginaAptosRetorno','retornos-agendados':'paginaRetornosAgendados',
-        'retornos-recepcionados':'paginaRetornosRecepcionados','absenteismo-1consulta':'paginaAbsenteismo1Consulta',
-        'absenteismo-retorno':'paginaAbsenteismoRetorno','apac':'paginaAPAC','apacs-geradas':'paginaAPACSGeradas'
-    };
+const map = {
+    'monitoramento':'paginaMonitoramento','monitoramento-exames':'paginaMonitoramentoExames',
+    'primeira-consulta-agendadas':'paginaPrimeiraConsultaAgendadas',
+    'primeira-consulta-recepcionadas':'paginaPrimeiraConsultaRecepcionadas',
+    'primeira-consulta-atendidas':'paginaPrimeiraConsultaAtendidas',
+    'primeira-consulta':'paginaPrimeiraConsulta',
+    'aptos-retorno':'paginaAptosRetorno','retornos-agendados':'paginaRetornosAgendados',
+    'retornos-recepcionados':'paginaRetornosRecepcionados','absenteismo-1consulta':'paginaAbsenteismo1Consulta',
+    'absenteismo-retorno':'paginaAbsenteismoRetorno','apac':'paginaAPAC','apacs-geradas':'paginaAPACSGeradas'
+};
     const sel = document.getElementById(map[tipo]);
     if (sel) {
         itensPorPagina[tipo] = parseInt(sel.value);
