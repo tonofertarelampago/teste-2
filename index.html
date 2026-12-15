@@ -2635,21 +2635,21 @@ function inicializarSistema() {
 // ============================================
 // IMPORTAÇÃO CSV — LEITURA E PRÉ-VISUALIZAÇÃO (Bloco 3.2)
 // ============================================
-let importacaoPendente = null; // guarda as linhas lidas para o Bloco 3.3
-
-// Mapeamento de colunas do Vivver (tolerante a acentos e variações)
 function mapearColunasCSV(cabecalhos) {
     const normalizar = (txt) => (txt || '').toString().trim().toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/\s+/g, '_');
-    
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+
+    console.log('🔍 CABEÇALHOS RECEBIDOS:', cabecalhos);
+
     const mapa = {};
     cabecalhos.forEach((cab, i) => {
         const h = normalizar(cab);
         if (h.includes('situacao') || h.includes('status')) mapa.situacao = i;
         if (h.includes('tipo_de_atendimento') || h.includes('tipo_atendimento')) mapa.tipo_atendimento = i;
         if (h.includes('data_agenda') || h.includes('data_agendada')) mapa.data_agenda = i;
-        if (h.includes('solicitacao') || h.includes('numero_solicitacao')) mapa.numero_solicitacao = i;
+        if (h === 'solicitacao' || h.includes('solicitacao') || h.includes('num_solic')) mapa.numero_solicitacao = i;
         if (h.includes('pront') && h.includes('externo')) mapa.pront_externo = i;
         if (h === 'prontuario' || h.includes('prontuario')) mapa.prontuario = i;
         if (h.includes('nome_usuario') || h.includes('nome_paciente')) mapa.nome_paciente = i;
@@ -2665,7 +2665,7 @@ function mapearColunasCSV(cabecalhos) {
         if (h === 'uf' || h.includes('uf_residencia')) mapa.uf = i;
         if (h === 'cep') mapa.cep = i;
         if (h.includes('nome_especialidade')) mapa.especialidade = i;
-        if (h.includes('nome_procedimento') || h.includes('nome_procedimento')) mapa.nome_procedimento = i;
+        if (h.includes('nome_procedimento')) mapa.nome_procedimento = i;
         if (h.includes('cod_procedimento') || h.includes('codigo_sigtap')) mapa.codigo_sigtap = i;
         if (h.includes('nome_profissional') || h.includes('medico_solicitante')) mapa.medico_solicitante = i;
         if (h.includes('nome_unidade_executante') || h.includes('local_consulta')) mapa.local_consulta = i;
@@ -2674,6 +2674,7 @@ function mapearColunasCSV(cabecalhos) {
         if (h.includes('operador_agend')) mapa.operador_agendamento = i;
         if (h.includes('data_criacao_agendamento') || h.includes('data_criacao')) mapa.data_criacao_agendamento = i;
     });
+    console.log('🔍 MAPA GERADO:', mapa);
     return mapa;
 }
 
