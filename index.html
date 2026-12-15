@@ -2632,7 +2632,331 @@ function inicializarSistema() {
     }, 60000);
 }
 
-// Fecha o script e o body
+// ============================================
+// IMPORTAÇÃO CSV — LEITURA E PRÉ-VISUALIZAÇÃO (Bloco 3.2)
+// ============================================
+let importacaoPendente = null; // guarda as linhas lidas para o Bloco 3.3
+
+// Mapeamento de colunas do Vivver (tolerante a acentos e variações)
+function mapearColunasCSV(cabecalhos) {
+    const normalizar = (txt) => (txt || '').toString().trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, '_');
+    
+    const mapa = {};
+    cabecalhos.forEach((cab, i) => {
+        const h = normalizar(cab);
+        if (h.includes('situacao') || h.includes('status')) mapa.situacao = i;
+        if (h.includes('tipo_de_atendimento') || h.includes('tipo_atendimento')) mapa.tipo_atendimento = i;
+        if (h.includes('data_agenda') || h.includes('data_agendada')) mapa.data_agenda = i;
+        if (h.includes('solicitacao') || h.includes('numero_solicitacao')) mapa.numero_solicitacao = i;
+        if (h.includes('pront') && h.includes('externo')) mapa.pront_externo = i;
+        if (h === 'prontuario' || h.includes('prontuario')) mapa.prontuario = i;
+        if (h.includes('nome_usuario') || h.includes('nome_paciente')) mapa.nome_paciente = i;
+        if (h.includes('nome_mae')) mapa.nome_mae = i;
+        if (h === 'cpf' || h.includes('cpf_paciente')) mapa.cpf = i;
+        if (h.includes('data_nascimento') || h.includes('nascimento')) mapa.data_nascimento = i;
+        if (h.includes('telefone')) mapa.telefone = i;
+        if (h.includes('municipio_residencia') || h === 'municipio') mapa.municipio = i;
+        if (h.includes('logradouro') || h.includes('endereco')) mapa.logradouro = i;
+        if (h === 'numero' || h.includes('numero_residencia')) mapa.numero = i;
+        if (h.includes('complemento')) mapa.complemento = i;
+        if (h.includes('bairro')) mapa.bairro = i;
+        if (h === 'uf' || h.includes('uf_residencia')) mapa.uf = i;
+        if (h === 'cep') mapa.cep = i;
+        if (h.includes('nome_especialidade')) mapa.especialidade = i;
+        if (h.includes('nome_procedimento') || h.includes('nome_procedimento')) mapa.nome_procedimento = i;
+        if (h.includes('cod_procedimento') || h.includes('codigo_sigtap')) mapa.codigo_sigtap = i;
+        if (h.includes('nome_profissional') || h.includes('medico_solicitante')) mapa.medico_solicitante = i;
+        if (h.includes('nome_unidade_executante') || h.includes('local_consulta')) mapa.local_consulta = i;
+        if (h.includes('nome_unidade_solicitante') || h.includes('unidade_basica_saude')) mapa.unidade_basica = i;
+        if (h.includes('cod_unidade_executante') || h.includes('codigo_unidade_executante')) mapa.codigo_unidade_executante = i;
+        if (h.includes('operador_agend')) mapa.operador_agendamento = i;
+        if (h.includes('data_criacao_agendamento') || h.includes('data_criacao')) mapa.data_criacao_agendamento = i;
+    });
+    return mapa;
+}
+
+// Converte data do Vivver (YYYY-MM-DD 00:00:00 ou timestamp) para YYYY-MM-DD
+function converterDataVivver(valor) {
+    if (!valor) return null;
+    const s = valor.toString().trim();
+    if (s === '') return null;
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.split(' ')[0];
+    if (s.includes('/')) {
+        const p = s.split('/');
+        if (p.length === 3) {
+            const d = p[0].padStart(2, '0');
+            const m = p[1].padStart(2, '0');
+            const a = p[2].split(' ')[0];
+            if (a.length === 4) return `${a}-${m}-${d}`;
+        }
+    }
+    return null;
+}
+
+// Converte situação do Vivver para status interno
+function converterStatusVivver(situacao, tipoAtendimento) {
+    const s = (situacao || '').toString().trim().toUpperCase();
+    const t = (tipoAtendimento || 'P').toString().trim().toUpperCase();
+    const mapP = {
+        'AGE': 'agendada', 'AGENDADA': 'agendada', 'AGENDADO': 'agendada',
+        'REC': 'recepcionada', 'RECEPCIONADA': 'recepcionada', 'RECEPCIONADO': 'recepcionada',
+        'ATE': 'atendida', 'ATENDIDA': 'atendida', 'ATENDIDO': 'atendida',
+        'FAL': 'faltou', 'FALTOU': 'faltou',
+        'CAN': 'cancelada', 'CANCELADA': 'cancelada', 'CANCELADO': 'cancelada',
+        'TRA': 'transferida', 'TRANSFERIDA': 'transferida', 'TRANSFERIDO': 'transferida'
+    };
+    const mapR = {
+        'AGE': 'retorno_agendado', 'AGENDADA': 'retorno_agendado',
+        'REC': 'retorno_recepcionado', 'RECEPCIONADA': 'retorno_recepcionado',
+        'ATE': 'retorno_recepcionado', 'ATENDIDA': 'retorno_recepcionado',
+        'FAL': 'retorno_faltou', 'FALTOU': 'retorno_faltou',
+        'CAN': 'cancelada', 'CANCELADA': 'cancelada',
+        'TRA': 'transferida', 'TRANSFERIDA': 'transferida'
+    };
+    const mapa = t === 'R' ? mapR : mapP;
+    return mapa[s] || 'agendada';
+}
+
+// Extrai prontuário do formato {461.306} ou {420.117/84018}
+function extrairProntuarioVivver(valor) {
+    if (!valor) return '';
+    const s = valor.toString().trim();
+    const m = s.match(/\{([^}]+)\}/);
+    if (m) return m[1].replace(/[^0-9]/g, '');
+    return s.replace(/\D/g, '');
+}
+
+// Lê o arquivo e mostra pré-visualização
+function lerArquivoCSV(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    showLoading();
+    const reader = new FileReader();
+    
+    reader.onload = async (e) => {
+        try {
+            const data = new Uint8Array(e.target.result);
+            // Lê como CSV (ou XLSX se for Excel)
+            let workbook;
+            if (file.name.toLowerCase().endsWith('.csv')) {
+                // CSV: usa o SheetJS com encoding latin1 (Vivver exporta em ISO-8859-1)
+                const texto = new TextDecoder('iso-8859-1').decode(data);
+                workbook = XLSX.read(texto, { type: 'string' });
+            } else {
+                workbook = XLSX.read(data, { type: 'array' });
+            }
+            
+            const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
+            const linhas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1 });
+            
+            if (linhas.length < 2) {
+                toast('❌ Arquivo vazio ou sem dados!', 'error');
+                hideLoading();
+                return;
+            }
+            
+            const cabecalhos = linhas[0];
+            const mapa = mapearColunasCSV(cabecalhos);
+            
+            if (mapa.numero_solicitacao === undefined) {
+                toast('❌ Coluna de Nº Solicitação não encontrada!', 'error');
+                hideLoading();
+                return;
+            }
+            
+            // Processa cada linha
+            const registros = [];
+            const erros = [];
+            
+            for (let i = 1; i < linhas.length; i++) {
+                const l = linhas[i];
+                if (!l || l.every(c => !c)) continue; // pula linha vazia
+                
+                const numSolic = l[mapa.numero_solicitacao]?.toString().trim();
+                if (!numSolic) { erros.push(`Linha ${i + 1}: sem Nº Solicitação`); continue; }
+                
+                const pront = extrairProntuarioVivver(l[mapa.pront_externo] || l[mapa.prontuario]);
+                if (!pront) { erros.push(`Linha ${i + 1}: sem prontuário`); continue; }
+                
+                const cpf = (l[mapa.cpf] || '').toString().replace(/\D/g, '');
+                const cpfValido = cpf.length === 11 && validarCPF(cpf);
+                
+                const tipoAtendimento = (l[mapa.tipo_atendimento] || 'P').toString().trim().toUpperCase();
+                const situacao = l[mapa.situacao] || '';
+                const statusNovo = converterStatusVivver(situacao, tipoAtendimento);
+                
+                const dataAgenda = converterDataVivver(l[mapa.data_agenda]);
+                
+                registros.push({
+                    linha: i + 1,
+                    numero_solicitacao: numSolic,
+                    prontuario: pront,
+                    tipo_servico: tipoAtendimento,
+                    situacao: situacao,
+                    status_novo: statusNovo,
+                    nome_paciente: l[mapa.nome_paciente] || '',
+                    nome_mae: l[mapa.nome_mae] || '',
+                    cpf: cpfValido ? cpf : '',
+                    cpf_valido: cpfValido,
+                    data_nascimento: converterDataVivver(l[mapa.data_nascimento]),
+                    telefone: (l[mapa.telefone] || '').toString().replace(/\D/g, ''),
+                    municipio: l[mapa.municipio] || '',
+                    logradouro: l[mapa.logradouro] || '',
+                    numero: l[mapa.numero] || '',
+                    complemento: l[mapa.complemento] || '',
+                    bairro: l[mapa.bairro] || '',
+                    uf: (l[mapa.uf] || '').toString().trim().toUpperCase(),
+                    cep: (l[mapa.cep] || '').toString().replace(/\D/g, ''),
+                    especialidade_texto: l[mapa.especialidade] || '',
+                    codigo_sigtap: (l[mapa.codigo_sigtap] || '').toString().trim(),
+                    medico_solicitante: l[mapa.medico_solicitante] || '',
+                    local_consulta: l[mapa.local_consulta] || '',
+                    unidade_basica: l[mapa.unidade_basica] || '',
+                    codigo_unidade_executante: l[mapa.codigo_unidade_executante] || '',
+                    operador_agendamento: l[mapa.operador_agendamento] || '',
+                    data_agendada: dataAgenda,
+                    data_criacao_agendamento: converterDataVivver(l[mapa.data_criacao_agendamento])
+                });
+            }
+            
+            // Simula a importação (compara com o banco)
+            await simularImportacao(registros, erros);
+            
+        } catch (err) {
+            console.error(err);
+            toast('❌ Erro ao ler arquivo: ' + err.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    };
+    
+    reader.readAsArrayBuffer(file);
+}
+
+// Simula a importação (dry-run) — busca no banco e classifica
+async function simularImportacao(registros, erros) {
+    if (!usuarioLogado) return;
+    
+    // Busca todas as linhas existentes do município
+    const { data: existentes, error } = await supabaseClient
+        .from('linha_cuidado')
+        .select('id, numero_solicitacao, status, data_agendada, prontuario')
+        .eq('municipio_id', usuarioLogado.municipio_id);
+    
+    if (error) { toast('❌ Erro ao buscar dados: ' + error.message, 'error'); return; }
+    
+    const mapaExistentes = {};
+    (existentes || []).forEach(e => { mapaExistentes[e.numero_solicitacao] = e; });
+    
+    const ORDEM = {
+        'agendada': 0, 'recepcionada': 1, 'atendida': 2, 'aguardando_exame': 3,
+        'apto_retorno': 4, 'retorno_agendado': 5, 'retorno_recepcionado': 6,
+        'oci_fechada': 7, 'apac_gerada': 8,
+        'faltou': -1, 'retorno_faltou': -1, 'cancelada': -1, 'transferida': -1
+    };
+    
+    let novos = 0, atualizar = 0, ignorar = 0, errosValidacao = 0;
+    const preview = [];
+    
+    registros.forEach(r => {
+        const existente = mapaExistentes[r.numero_solicitacao];
+        let acao = 'novo';
+        let motivo = '';
+        
+        if (existente) {
+            const idxAtual = ORDEM[existente.status] ?? -1;
+            const idxNovo = ORDEM[r.status_novo] ?? -1;
+            
+            // Status terminal nunca regride
+            if (['oci_fechada', 'apac_gerada'].includes(existente.status)) {
+                acao = 'ignorar'; motivo = 'OCI já finalizada';
+            } else if (['faltou', 'retorno_faltou', 'cancelada', 'transferida'].includes(r.status_novo)) {
+                acao = 'atualizar'; motivo = 'Status de exceção';
+            } else if (idxNovo > idxAtual) {
+                acao = 'atualizar'; motivo = 'Status avançou';
+            } else if (r.status_novo === 'agendada' && existente.status === 'agendada' 
+                       && r.data_agendada && r.data_agendada !== existente.data_agendada) {
+                acao = 'atualizar'; motivo = 'Reagendamento';
+            } else {
+                acao = 'ignorar'; motivo = 'Status igual ou anterior';
+            }
+        }
+        
+        if (acao === 'novo') novos++;
+        else if (acao === 'atualizar') atualizar++;
+        else ignorar++;
+        
+        if (preview.length < 10) {
+            preview.push({ ...r, acao, motivo, existente_status: existente?.status || '—' });
+        }
+    });
+    
+    importacaoPendente = { registros, erros, resumo: { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length + errosValidacao } };
+    
+    // Mostra a pré-visualização
+    renderizarPreviewImportacao(importacaoPendente);
+}
+
+// Renderiza a pré-visualização na tela
+function renderizarPreviewImportacao(dados) {
+    const { registros, erros, resumo } = dados;
+    
+    document.getElementById('infoArquivo').classList.remove('hidden');
+    document.getElementById('infoArquivo').innerHTML = `<p class="text-sm font-bold text-slate-700"><i class="fas fa-file text-blue-500 mr-2"></i> ${registros.length} linhas lidas do arquivo</p>`;
+    
+    document.getElementById('previewImportacao').classList.remove('hidden');
+    document.getElementById('resultadoImportacao').classList.add('hidden');
+    
+    document.getElementById('resumoImportacao').innerHTML = `
+        <div class="bg-blue-50 rounded-xl p-3 text-center"><p class="text-[10px] text-blue-600 font-bold uppercase">Lidos</p><p class="text-2xl font-black text-blue-700">${resumo.lidos}</p></div>
+        <div class="bg-emerald-50 rounded-xl p-3 text-center"><p class="text-[10px] text-emerald-600 font-bold uppercase">Novos</p><p class="text-2xl font-black text-emerald-700">${resumo.novos}</p></div>
+        <div class="bg-amber-50 rounded-xl p-3 text-center"><p class="text-[10px] text-amber-600 font-bold uppercase">Atualizar</p><p class="text-2xl font-black text-amber-700">${resumo.atualizar}</p></div>
+        <div class="bg-slate-50 rounded-xl p-3 text-center"><p class="text-[10px] text-slate-600 font-bold uppercase">Ignorar</p><p class="text-2xl font-black text-slate-700">${resumo.ignorar}</p></div>
+    `;
+    
+    const tbody = document.getElementById('tabelaPreviewImportacao');
+    if (registros.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-400 font-bold">Nenhum registro válido</td></tr>';
+        return;
+    }
+    
+    const mapaAcao = {
+        'novo': { t: '➕ Novo', c: 'bg-blue-100 text-blue-700' },
+        'atualizar': { t: '🔄 Atualizar', c: 'bg-amber-100 text-amber-700' },
+        'ignorar': { t: '⏭️ Ignorar', c: 'bg-slate-100 text-slate-600' }
+    };
+    
+    tbody.innerHTML = registros.slice(0, 10).map((r, i) => {
+        const a = mapaAcao[r.acao] || mapaAcao['ignorar'];
+        const stNovo = getStatusBadge(r.status_novo);
+        return `<tr class="hover:bg-slate-50 border-b">
+            <td class="px-2 py-2 text-xs text-slate-400">${i + 1}</td>
+            <td class="px-2 py-2 text-xs font-bold text-blue-600">${r.numero_solicitacao}</td>
+            <td class="px-2 py-2 text-xs font-bold">${r.tipo_servico}</td>
+            <td class="px-2 py-2 text-xs">${r.situacao}</td>
+            <td class="px-2 py-2 text-xs">${r.nome_paciente || '—'}</td>
+            <td class="px-2 py-2 text-xs font-mono">${r.cpf || '—'}</td>
+            <td class="px-2 py-2 text-xs">${formatarData(r.data_agendada)}</td>
+            <td class="px-2 py-2 text-xs">${r.especialidade_texto || '—'}</td>
+            <td class="px-2 py-2 text-xs"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${stNovo.c}">${stNovo.t}</span></td>
+            <td class="px-2 py-2 text-xs"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${a.c}">${a.t}</span>${r.motivo ? '<br><span class="text-[10px] text-slate-400">' + r.motivo + '</span>' : ''}</td>
+        </tr>`;
+    }).join('');
+}
+
+// Limpa a importação (botão Cancelar)
+function limparImportacao() {
+    importacaoPendente = null;
+    document.getElementById('inputArquivoCSV').value = '';
+    document.getElementById('infoArquivo').classList.add('hidden');
+    document.getElementById('previewImportacao').classList.add('hidden');
+    document.getElementById('resultadoImportacao').classList.add('hidden');
+    toast('Importação cancelada', 'info');
+}
+    
 </script>
 </body>
 </html>
