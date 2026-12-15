@@ -2674,7 +2674,7 @@ function mapearColunasCSV(cabecalhos) {
         if (h.includes('operador_agend')) mapa.operador_agendamento = i;
         if (h.includes('data_criacao_agendamento') || h.includes('data_criacao')) mapa.data_criacao_agendamento = i;
     });
-    console.log('🔍 MAPA GERADO:', mapa);
+    console.log('🔍 MAPA GERADO:', JSON.stringify(mapa, null, 2));
     return mapa;
 }
 
