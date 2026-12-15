@@ -2729,6 +2729,23 @@ function extrairProntuarioVivver(valor) {
     return s.replace(/\D/g, '');
 }
 
+    // Corrige caracteres estranhos de encoding (Latin1 lido como UTF-8)
+function corrigirEncoding(texto) {
+    if (!texto) return texto;
+    const mapa = {
+        'Ã§': 'ç', 'Ã£': 'ã', 'Ã¡': 'á', 'Ã©': 'é', 'Ã': 'í', 'Ã³': 'ó', 'Ãº': 'ú',
+        'Ã¢': 'â', 'Ãª': 'ê', 'Ã´': 'ô', 'Ã»': 'û', 'Ã ': 'à', 'Ã±': 'ñ', 'Ã§': 'ç',
+        'Ã‡': 'Ç', 'Ãƒ': 'Ã', 'Ã ': 'Á', 'Ã‰': 'É', 'Ã ': 'Í', 'Ã“': 'Ó', 'Ãš': 'Ú',
+        'Ã‚': 'Â', 'ÃŠ': 'Ê', 'Ã”': 'Ô', 'Ã›': 'Û', 'Ã€': 'À', 'Ã‘': 'Ñ',
+        'Ãµ': 'õ', 'Ã•': 'Õ', 'Ã¤': 'ä', 'Ã«': 'ë', 'Ã¯': 'ï', 'Ã¶': 'ö', 'Ã¼': 'ü'
+    };
+    let resultado = texto;
+    Object.keys(mapa).forEach(k => {
+        resultado = resultado.split(k).join(mapa[k]);
+    });
+    return resultado;
+}
+
 // Lê o arquivo e mostra pré-visualização
 function lerArquivoCSV(input) {
     const file = input.files[0];
@@ -2740,16 +2757,20 @@ function lerArquivoCSV(input) {
     reader.onload = async (e) => {
         try {
             const data = new Uint8Array(e.target.result);
-            // Lê como CSV (ou XLSX se for Excel)
-            let workbook;
-            if (file.name.toLowerCase().endsWith('.csv')) {
-                // CSV: usa o SheetJS com encoding latin1 (Vivver exporta em ISO-8859-1)
-                const texto = new TextDecoder('iso-8859-1').decode(data);
-                workbook = XLSX.read(texto, { type: 'string' });
-            } else {
-                workbook = XLSX.read(data, { type: 'array' });
+            let texto;
+            
+            // Tenta ler como UTF-8 primeiro
+            texto = new TextDecoder('utf-8').decode(data);
+            
+            // Se tiver caracteres estranhos (Ã§, Ã£, etc.), tenta Latin1
+            if (texto.includes('Ã§') || texto.includes('Ã£') || texto.includes('Ã¡')) {
+                texto = new TextDecoder('iso-8859-1').decode(data);
             }
             
+            // Ainda tem caracteres estranhos? Corrige manualmente
+            texto = corrigirEncoding(texto);
+            
+            const workbook = XLSX.read(texto, { type: 'string' });
             const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
             const linhas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1 });
             
@@ -2768,13 +2789,13 @@ function lerArquivoCSV(input) {
                 return;
             }
             
-            // Processa cada linha
+            // Processa cada linha (igual ao Bloco 3.2)
             const registros = [];
             const erros = [];
             
             for (let i = 1; i < linhas.length; i++) {
                 const l = linhas[i];
-                if (!l || l.every(c => !c)) continue; // pula linha vazia
+                if (!l || l.every(c => !c)) continue;
                 
                 const numSolic = l[mapa.numero_solicitacao]?.toString().trim();
                 if (!numSolic) { erros.push(`Linha ${i + 1}: sem Nº Solicitação`); continue; }
@@ -2788,7 +2809,6 @@ function lerArquivoCSV(input) {
                 const tipoAtendimento = (l[mapa.tipo_atendimento] || 'P').toString().trim().toUpperCase();
                 const situacao = l[mapa.situacao] || '';
                 const statusNovo = converterStatusVivver(situacao, tipoAtendimento);
-                
                 const dataAgenda = converterDataVivver(l[mapa.data_agenda]);
                 
                 registros.push({
@@ -2823,7 +2843,6 @@ function lerArquivoCSV(input) {
                 });
             }
             
-            // Simula a importação (compara com o banco)
             await simularImportacao(registros, erros);
             
         } catch (err) {
