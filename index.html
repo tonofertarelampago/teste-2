@@ -2647,7 +2647,7 @@ function normalizarTexto(txt) {
     s = s.replace(/§/g, 'c').replace(/£/g, 'a').replace(/¡/g, 'a')
          .replace(/©/g, 'e').replace(/­/g, 'i').replace(/³/g, 'o')
          .replace(/º/g, 'u').replace(/¢/g, 'a').replace(/ª/g, 'e')
-         .replace(/´/g, 'o').replace(/»/g, 'u').replace(/ /g, 'a')
+         .replace(/´/g, 'o').replace(/»/g, 'u').replace(/\u00a0/g, 'a')
          .replace(/±/g, 'n');
     // Minúsculo
     s = s.toLowerCase();
