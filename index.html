@@ -2848,8 +2848,9 @@ function lerArquivoCSV(input) {
                 if (!pront) { erros.push(`Linha ${i + 1}: sem prontuário`); continue; }
 
                 const cpf = (l[mapa.cpf] || '').toString().replace(/\D/g, '');
-                const cpfValido = cpf.length === 11 && validarCPF(cpf);
+                const cpfValido = cpf.length === 11;
 
+                const tipoAtendimento = (l[mapa.tipo_atendimento] || 'P').toString().trim().toUpperCase();
                 const situacao = l[mapa.situacao] || '';
                 const statusNovo = converterStatusVivver(situacao, tipoAtendimento);
                 const dataAgenda = converterDataVivver(l[mapa.data_agenda]);
@@ -2885,7 +2886,7 @@ function lerArquivoCSV(input) {
                     data_criacao_agendamento: converterDataVivver(l[mapa.data_criacao_agendamento])
                 });
             }
-            
+
             await simularImportacao(registros, erros);
 
         } catch (err) {
