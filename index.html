@@ -2633,12 +2633,24 @@ function inicializarSistema() {
 }
 
 // ============================================
-// IMPORTAÇÃO CSV — LEITURA E PRÉ-VISUALIZAÇÃO (Bloco 3.2)
+// IMPORTAÇÃO CSV — LEITURA E PRÉ-VISUALIZAÇÃO (Bloco 3.2 — CORRIGIDO)
 // ============================================
+let importacaoPendente = null;
+
+// Mapeamento de colunas do Vivver (tolerante a acentos, encoding e variações)
 function mapearColunasCSV(cabecalhos) {
     const normalizar = (txt) => (txt || '').toString().trim().toLowerCase()
+        // Corrige encoding corrompido (Latin1 lido como UTF-8)
+        .replace(/Ã§/g, 'c').replace(/Ã£/g, 'a').replace(/Ã¡/g, 'a')
+        .replace(/Ã©/g, 'e').replace(/Ã\u00ad/g, 'i').replace(/Ã³/g, 'o')
+        .replace(/Ãº/g, 'u').replace(/Ã¢/g, 'a').replace(/Ãª/g, 'e')
+        .replace(/Ã´/g, 'o').replace(/Ã»/g, 'u').replace(/Ã /g, 'a')
+        .replace(/Ã±/g, 'n')
+        // Remove acentos restantes
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        // Troca qualquer caractere não alfanumérico por _
         .replace(/[^a-z0-9]+/g, '_')
+        // Remove _ do início/fim
         .replace(/^_|_$/g, '');
 
     console.log('🔍 CABEÇALHOS RECEBIDOS:', cabecalhos);
@@ -2729,26 +2741,6 @@ function extrairProntuarioVivver(valor) {
     return s.replace(/\D/g, '');
 }
 
- function corrigirEncoding(texto) {
-    if (!texto) return texto;
-    // Mapa de correção (cada chave única, sem duplicatas)
-    const mapa = {
-        'Ã§': 'ç', 'Ã£': 'ã', 'Ã¡': 'á', 'Ã©': 'é', 'Ã\u00ad': 'í',
-        'Ã³': 'ó', 'Ãº': 'ú', 'Ã¢': 'â', 'Ãª': 'ê', 'Ã´': 'ô',
-        'Ã»': 'û', 'Ã\u00a0': 'à', 'Ã±': 'ñ',
-        'Ã‡': 'Ç', 'Ãƒ': 'Ã', 'Ã ': 'Á', 'Ã‰': 'É', 'Ã ': 'Í',
-        'Ã“': 'Ó', 'Ãš': 'Ú', 'Ã‚': 'Â', 'ÃŠ': 'Ê', 'Ã”': 'Ô',
-        'Ã›': 'Û', 'Ã€': 'À', 'Ã‘': 'Ñ',
-        'Ãµ': 'õ', 'Ã•': 'Õ', 'Ã¤': 'ä', 'Ã«': 'ë',
-        'Ã¯': 'ï', 'Ã¶': 'ö', 'Ã¼': 'ü'
-    };
-    let resultado = texto;
-    for (const [k, v] of Object.entries(mapa)) {
-        resultado = resultado.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), v);
-    }
-    return resultado;
-}
-    
 // Lê o arquivo e mostra pré-visualização
 function lerArquivoCSV(input) {
     const file = input.files[0];
@@ -2760,18 +2752,9 @@ function lerArquivoCSV(input) {
     reader.onload = async (e) => {
         try {
             const data = new Uint8Array(e.target.result);
-            let texto;
             
-            // Tenta ler como UTF-8 primeiro
-            texto = new TextDecoder('utf-8').decode(data);
-            
-            // Se tiver caracteres estranhos (Ã§, Ã£, etc.), tenta Latin1
-            if (texto.includes('Ã§') || texto.includes('Ã£') || texto.includes('Ã¡')) {
-                texto = new TextDecoder('iso-8859-1').decode(data);
-            }
-            
-            // Ainda tem caracteres estranhos? Corrige manualmente
-            texto = corrigirEncoding(texto);
+            // Lê como UTF-8 (simples e direto)
+            const texto = new TextDecoder('utf-8').decode(data);
             
             const workbook = XLSX.read(texto, { type: 'string' });
             const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
@@ -2792,7 +2775,7 @@ function lerArquivoCSV(input) {
                 return;
             }
             
-            // Processa cada linha (igual ao Bloco 3.2)
+            // Processa cada linha
             const registros = [];
             const erros = [];
             
@@ -2863,11 +2846,12 @@ function lerArquivoCSV(input) {
 async function simularImportacao(registros, erros) {
     if (!usuarioLogado) return;
     
-    // Busca todas as linhas existentes do município
+    // Busca linhas existentes do município (com limite de segurança)
     const { data: existentes, error } = await supabaseClient
         .from('linha_cuidado')
         .select('id, numero_solicitacao, status, data_agendada, prontuario')
-        .eq('municipio_id', usuarioLogado.municipio_id);
+        .eq('municipio_id', usuarioLogado.municipio_id)
+        .limit(5000);
     
     if (error) { toast('❌ Erro ao buscar dados: ' + error.message, 'error'); return; }
     
@@ -2882,7 +2866,6 @@ async function simularImportacao(registros, erros) {
     };
     
     let novos = 0, atualizar = 0, ignorar = 0, errosValidacao = 0;
-    const preview = [];
     
     registros.forEach(r => {
         const existente = mapaExistentes[r.numero_solicitacao];
@@ -2893,7 +2876,6 @@ async function simularImportacao(registros, erros) {
             const idxAtual = ORDEM[existente.status] ?? -1;
             const idxNovo = ORDEM[r.status_novo] ?? -1;
             
-            // Status terminal nunca regride
             if (['oci_fechada', 'apac_gerada'].includes(existente.status)) {
                 acao = 'ignorar'; motivo = 'OCI já finalizada';
             } else if (['faltou', 'retorno_faltou', 'cancelada', 'transferida'].includes(r.status_novo)) {
@@ -2908,18 +2890,19 @@ async function simularImportacao(registros, erros) {
             }
         }
         
+        r.acao = acao;
+        r.motivo = motivo;
+        r.existente_status = existente?.status || '—';
+        
         if (acao === 'novo') novos++;
         else if (acao === 'atualizar') atualizar++;
         else ignorar++;
-        
-        if (preview.length < 10) {
-            preview.push({ ...r, acao, motivo, existente_status: existente?.status || '—' });
-        }
     });
+    
+    console.log('🔍 SIMULAÇÃO CONCLUÍDA:', { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length });
     
     importacaoPendente = { registros, erros, resumo: { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length + errosValidacao } };
     
-    // Mostra a pré-visualização
     renderizarPreviewImportacao(importacaoPendente);
 }
 
@@ -2979,7 +2962,3 @@ function limparImportacao() {
     document.getElementById('resultadoImportacao').classList.add('hidden');
     toast('Importação cancelada', 'info');
 }
-    
-</script>
-</body>
-</html>
