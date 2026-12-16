@@ -730,7 +730,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Nº Solic Ret</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Pront</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left" style="min-width:160px;">Timeline</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Status</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-center">Data Abertura</th>
@@ -1212,7 +1214,8 @@
                     <th class="px-2 py-2 text-xs font-bold text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold text-left">Data Agenda</th>
-                    <th class="px-2 py-2 text-xs font-bold text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold text-left">Grupo</th>
                     <th class="px-2 py-2 text-xs font-bold text-left">Status novo</th>
                     <th class="px-2 py-2 text-xs font-bold text-left">Ação</th>
                 </tr></thead>
@@ -1862,7 +1865,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 text-sm font-bold text-pink-600 text-left">${r ? (r.numero_solicitacao || '—') : '<span class="text-slate-300">—</span>'}</td>
             <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${p.subgrupo_sigtap || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${p.nome_especialidade || '—'}</span></td>
+            <td class="px-2 py-2 text-left">${p.nome_procedimento || '—'}</td>
             <td class="px-2 py-2 text-left">${gerarTimeline(item.statusConsolidado)}</td>
             <td class="px-2 py-2 text-left"><span class="px-2 py-1 rounded-full text-xs font-bold ${st.c}">${st.t}</span></td>
             <td class="px-2 py-2 text-center text-sm font-bold">${formatarData(p.data_agendada)}</td>
@@ -2695,7 +2700,7 @@ function mapearColunasCSV(cabecalhos) {
 
         // ESPECIALIDADE (prioriza NOME CBO)
         if (h === 'nome_cbo' || h.includes('nome_cbo')) mapa.especialidade = i;
-        if (h.includes('nome_especialidade') && mapa.especialidade === undefined) mapa.especialidade = i;
+        if (h.includes('nome_especialidade')) mapa.nome_especialidade = i;
 
         // PROCEDIMENTO
         if (h.includes('nome_procedimento')) mapa.nome_procedimento = i;
@@ -2876,6 +2881,8 @@ function lerArquivoCSV(input) {
                     uf: (l[mapa.uf] || '').toString().trim().toUpperCase(),
                     cep: (l[mapa.cep] || '').toString().replace(/\D/g, ''),
                     subgrupo_sigtap: corrigirEncodingValor(l[mapa.especialidade]) || '',
+                    nome_especialidade: corrigirEncodingValor(l[mapa.nome_especialidade]) || '',
+                    nome_procedimento: '', // preenchido no Portal do Retorno
                     medico_solicitante: corrigirEncodingValor(l[mapa.medico_solicitante]) || '',
                     local_consulta: corrigirEncodingValor(l[mapa.local_consulta]) || '',
                     unidade_basica: corrigirEncodingValor(l[mapa.unidade_basica]) || '',
@@ -3003,6 +3010,7 @@ function renderizarPreviewImportacao(dados) {
             <td class="px-2 py-2 text-xs font-mono">${r.cpf || '—'}</td>
             <td class="px-2 py-2 text-xs">${formatarData(r.data_agendada)}</td>
             <td class="px-2 py-2 text-xs">${r.subgrupo_sigtap || '—'}</td>
+            <td class="px-2 py-2 text-xs">${r.nome_especialidade || '—'}</td>
             <td class="px-2 py-2 text-xs"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${stNovo.c}">${stNovo.t}</span></td>
             <td class="px-2 py-2 text-xs"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${a.c}">${a.t}</span>${r.motivo ? '<br><span class="text-[10px] text-slate-400">' + r.motivo + '</span>' : ''}</td>
         </tr>`;
@@ -3018,7 +3026,6 @@ function limparImportacao() {
     document.getElementById('resultadoImportacao').classList.add('hidden');
     toast('Importação cancelada', 'info');
 }
-
 </script>
 </body>
 </html>
