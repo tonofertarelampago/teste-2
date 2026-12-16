@@ -2707,7 +2707,7 @@ function mapearColunasCSV(cabecalhos) {
         if (h.includes('nome_unidade_solicitante') || h.includes('unidade_basica')) mapa.unidade_basica = i;
         if (h.includes('cod_unidade_executante') || h.includes('codigo_unidade_executante')) mapa.codigo_unidade_executante = i;
 
-        // OPERADOR / DATA CRIAÇÃO
+    // OPERADOR / DATA CRIAÇÃO
         if (h.includes('operador_agend')) mapa.operador_agendamento = i;
         if (h.includes('data_criacao_agendamento') || h.includes('data_criacao')) mapa.data_criacao_agendamento = i;
     });
@@ -2716,12 +2716,35 @@ function mapearColunasCSV(cabecalhos) {
     return mapa;
 }
 
-// Converte data do Vivver (YYYY-MM-DD 00:00:00 ou DD/MM/YYYY) para YYYY-MM-DD
+// Corrige encoding dos valores (acentos corrompidos do CSV Latin1)
+function corrigirEncodingValor(valor) {
+    if (!valor) return '';
+    let s = valor.toString();
+    s = s.replace(/Ã§/g, 'ç').replace(/Ã£/g, 'ã').replace(/Ã¡/g, 'á')
+         .replace(/Ã©/g, 'é').replace(/Ã­/g, 'í').replace(/Ã³/g, 'ó')
+         .replace(/Ãº/g, 'ú').replace(/Ã¢/g, 'â').replace(/Ãª/g, 'ê')
+         .replace(/Ã´/g, 'ô').replace(/Ã»/g, 'û').replace(/Ã /g, 'à')
+         .replace(/Ã±/g, 'ñ');
+    return s;
+}
+
+// Converte data do Vivver (YYYY-MM-DD 00:00:00, DD/MM/YYYY ou número serial do Excel) para YYYY-MM-DD
 function converterDataVivver(valor) {
     if (!valor) return null;
+
+    // Número serial do Excel (ex: 46058 = 28/01/2027)
+    if (typeof valor === 'number') {
+        const d = new Date((valor - 25569) * 86400 * 1000);
+        return d.toISOString().split('T')[0];
+    }
+
     const s = valor.toString().trim();
     if (s === '') return null;
+
+    // YYYY-MM-DD (com ou sem hora)
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.split(' ')[0];
+
+    // DD/MM/YYYY (com ou sem hora)
     if (s.includes('/')) {
         const p = s.split('/');
         if (p.length === 3) {
@@ -2767,6 +2790,17 @@ function extrairProntuarioVivver(valor) {
     return s.replace(/\D/g, '');
 }
 
+function corrigirEncodingValor(valor) {
+    if (!valor) return '';
+    let s = valor.toString();
+    s = s.replace(/Ã§/g, 'ç').replace(/Ã£/g, 'ã').replace(/Ã¡/g, 'á')
+         .replace(/Ã©/g, 'é').replace(/Ã\u00ad/g, 'í').replace(/Ã³/g, 'ó')
+         .replace(/Ãº/g, 'ú').replace(/Ã¢/g, 'â').replace(/Ãª/g, 'ê')
+         .replace(/Ã´/g, 'ô').replace(/Ã»/g, 'û').replace(/Ã /g, 'à')
+         .replace(/Ã±/g, 'ñ');
+    return s;
+}
+    
 // Lê o arquivo e mostra pré-visualização
 function lerArquivoCSV(input) {
     const file = input.files[0];
@@ -2816,7 +2850,6 @@ function lerArquivoCSV(input) {
                 const cpf = (l[mapa.cpf] || '').toString().replace(/\D/g, '');
                 const cpfValido = cpf.length === 11 && validarCPF(cpf);
 
-                const tipoAtendimento = (l[mapa.tipo_atendimento] || 'P').toString().trim().toUpperCase();
                 const situacao = l[mapa.situacao] || '';
                 const statusNovo = converterStatusVivver(situacao, tipoAtendimento);
                 const dataAgenda = converterDataVivver(l[mapa.data_agenda]);
@@ -2828,31 +2861,31 @@ function lerArquivoCSV(input) {
                     tipo_servico: tipoAtendimento,
                     situacao: situacao,
                     status_novo: statusNovo,
-                    nome_paciente: l[mapa.nome_paciente] || '',
-                    nome_mae: l[mapa.nome_mae] || '',
-                    cpf: cpfValido ? cpf : '',
+                    nome_paciente: corrigirEncodingValor(l[mapa.nome_paciente]) || '',
+                    nome_mae: corrigirEncodingValor(l[mapa.nome_mae]) || '',
+                    cpf: cpf || '',
                     cpf_valido: cpfValido,
                     data_nascimento: converterDataVivver(l[mapa.data_nascimento]),
                     telefone: (l[mapa.telefone] || '').toString().replace(/\D/g, ''),
-                    municipio: l[mapa.municipio] || '',
-                    logradouro: l[mapa.logradouro] || '',
+                    municipio: corrigirEncodingValor(l[mapa.municipio]) || '',
+                    logradouro: corrigirEncodingValor(l[mapa.logradouro]) || '',
                     numero: l[mapa.numero] || '',
-                    complemento: l[mapa.complemento] || '',
-                    bairro: l[mapa.bairro] || '',
+                    complemento: corrigirEncodingValor(l[mapa.complemento]) || '',
+                    bairro: corrigirEncodingValor(l[mapa.bairro]) || '',
                     uf: (l[mapa.uf] || '').toString().trim().toUpperCase(),
                     cep: (l[mapa.cep] || '').toString().replace(/\D/g, ''),
-                    especialidade_texto: l[mapa.especialidade] || '',
+                    especialidade_texto: corrigirEncodingValor(l[mapa.especialidade]) || '',
                     codigo_sigtap: (l[mapa.codigo_sigtap] || '').toString().trim(),
-                    medico_solicitante: l[mapa.medico_solicitante] || '',
-                    local_consulta: l[mapa.local_consulta] || '',
-                    unidade_basica: l[mapa.unidade_basica] || '',
+                    medico_solicitante: corrigirEncodingValor(l[mapa.medico_solicitante]) || '',
+                    local_consulta: corrigirEncodingValor(l[mapa.local_consulta]) || '',
+                    unidade_basica: corrigirEncodingValor(l[mapa.unidade_basica]) || '',
                     codigo_unidade_executante: l[mapa.codigo_unidade_executante] || '',
                     operador_agendamento: l[mapa.operador_agendamento] || '',
                     data_agendada: dataAgenda,
                     data_criacao_agendamento: converterDataVivver(l[mapa.data_criacao_agendamento])
                 });
             }
-
+            
             await simularImportacao(registros, erros);
 
         } catch (err) {
