@@ -2637,12 +2637,11 @@ function inicializarSistema() {
 // ============================================
 let importacaoPendente = null;
 
-// Mapeamento de colunas do Vivver (tolerante a acentos, encoding e variações)
-function mapearColunasCSV(cabecalhos) {
-    const normalizar = (txt) => {
+// Normaliza texto: remove encoding corrompido, acentos, espaços e caracteres especiais
+function normalizarTexto(txt) {
     if (!txt) return '';
     let s = txt.toString().trim();
-    // Remove o prefixo Ã (do encoding corrompido)
+    // Remove o prefixo Ã (do encoding corrompido Latin1 lido como UTF-8)
     s = s.replace(/Ã/g, '');
     // Troca os "sufixos" corrompidos
     s = s.replace(/§/g, 'c').replace(/£/g, 'a').replace(/¡/g, 'a')
@@ -2650,7 +2649,7 @@ function mapearColunasCSV(cabecalhos) {
          .replace(/º/g, 'u').replace(/¢/g, 'a').replace(/ª/g, 'e')
          .replace(/´/g, 'o').replace(/»/g, 'u').replace(/ /g, 'a')
          .replace(/±/g, 'n');
-    // Agora minúsculo
+    // Minúsculo
     s = s.toLowerCase();
     // Remove acentos restantes
     s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2659,17 +2658,28 @@ function mapearColunasCSV(cabecalhos) {
     // Remove _ do início/fim
     s = s.replace(/^_|_$/g, '');
     return s;
-};
+}
+
+// Mapeamento de colunas do Vivver
+function mapearColunasCSV(cabecalhos) {
+    console.log('🔍 CABEÇALHOS RECEBIDOS:', cabecalhos);
 
     const mapa = {};
     cabecalhos.forEach((cab, i) => {
-        const h = normalizar(cab);
+        const h = normalizarTexto(cab);
+        console.log(`🔍 [${i}] "${cab}" → "${h}"`);
+
+        // DADOS OPERACIONAIS
         if (h.includes('situacao') || h.includes('status')) mapa.situacao = i;
         if (h.includes('tipo_de_atendimento') || h.includes('tipo_atendimento')) mapa.tipo_atendimento = i;
         if (h.includes('data_agenda') || h === 'data_agenda') mapa.data_agenda = i;
         if (h.includes('solicitacao') || h.includes('num_solic')) mapa.numero_solicitacao = i;
+
+        // PRONTUÁRIO
         if (h.includes('pront') && h.includes('externo')) mapa.pront_externo = i;
         if (h === 'prontuario' || h.includes('prontuario')) mapa.prontuario = i;
+
+        // PACIENTE
         if (h.includes('nome_usuario') || h.includes('nome_paciente')) mapa.nome_paciente = i;
         if (h.includes('nome_mae')) mapa.nome_mae = i;
         if (h === 'cpf' || h.includes('cpf')) mapa.cpf = i;
@@ -2682,22 +2692,31 @@ function mapearColunasCSV(cabecalhos) {
         if (h.includes('bairro')) mapa.bairro = i;
         if (h.includes('uf') && h.includes('resid')) mapa.uf = i;
         if (h === 'cep') mapa.cep = i;
+
+        // ESPECIALIDADE (prioriza NOME CBO)
         if (h === 'nome_cbo' || h.includes('nome_cbo')) mapa.especialidade = i;
         if (h.includes('nome_especialidade') && mapa.especialidade === undefined) mapa.especialidade = i;
+
+        // PROCEDIMENTO
         if (h.includes('nome_procedimento')) mapa.nome_procedimento = i;
         if (h.includes('cod_procedimento') || h.includes('codigo_sigtap')) mapa.codigo_sigtap = i;
+
+        // MÉDICO / LOCAL / UBS
         if (h.includes('nome_profissional') || h.includes('medico_solicitante')) mapa.medico_solicitante = i;
         if (h.includes('nome_unidade_executante') || h.includes('unidade_executante')) mapa.local_consulta = i;
         if (h.includes('nome_unidade_solicitante') || h.includes('unidade_basica')) mapa.unidade_basica = i;
         if (h.includes('cod_unidade_executante') || h.includes('codigo_unidade_executante')) mapa.codigo_unidade_executante = i;
+
+        // OPERADOR / DATA CRIAÇÃO
         if (h.includes('operador_agend')) mapa.operador_agendamento = i;
         if (h.includes('data_criacao_agendamento') || h.includes('data_criacao')) mapa.data_criacao_agendamento = i;
     });
+
     console.log('🔍 MAPA GERADO:', JSON.stringify(mapa, null, 2));
     return mapa;
 }
 
-// Converte data do Vivver (YYYY-MM-DD 00:00:00 ou timestamp) para YYYY-MM-DD
+// Converte data do Vivver (YYYY-MM-DD 00:00:00 ou DD/MM/YYYY) para YYYY-MM-DD
 function converterDataVivver(valor) {
     if (!valor) return null;
     const s = valor.toString().trim();
@@ -2752,56 +2771,56 @@ function extrairProntuarioVivver(valor) {
 function lerArquivoCSV(input) {
     const file = input.files[0];
     if (!file) return;
-    
+
     showLoading();
     const reader = new FileReader();
-    
-        reader.onload = async (e) => {
+
+    reader.onload = async (e) => {
         try {
             const data = new Uint8Array(e.target.result);
-            
+
             // Lê o arquivo diretamente como array (SheetJS decodifica com codepage 1252 = Latin1)
             const workbook = XLSX.read(data, { type: 'array', codepage: 1252 });
             const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
             const linhas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1 });
-            
+
             if (linhas.length < 2) {
                 toast('❌ Arquivo vazio ou sem dados!', 'error');
                 hideLoading();
                 return;
             }
-            
+
             const cabecalhos = linhas[0];
             const mapa = mapearColunasCSV(cabecalhos);
-            
+
             if (mapa.numero_solicitacao === undefined) {
                 toast('❌ Coluna de Nº Solicitação não encontrada!', 'error');
                 hideLoading();
                 return;
             }
-            
+
             // Processa cada linha
             const registros = [];
             const erros = [];
-            
+
             for (let i = 1; i < linhas.length; i++) {
                 const l = linhas[i];
                 if (!l || l.every(c => !c)) continue;
-                
+
                 const numSolic = l[mapa.numero_solicitacao]?.toString().trim();
                 if (!numSolic) { erros.push(`Linha ${i + 1}: sem Nº Solicitação`); continue; }
-                
+
                 const pront = extrairProntuarioVivver(l[mapa.pront_externo] || l[mapa.prontuario]);
                 if (!pront) { erros.push(`Linha ${i + 1}: sem prontuário`); continue; }
-                
+
                 const cpf = (l[mapa.cpf] || '').toString().replace(/\D/g, '');
                 const cpfValido = cpf.length === 11 && validarCPF(cpf);
-                
+
                 const tipoAtendimento = (l[mapa.tipo_atendimento] || 'P').toString().trim().toUpperCase();
                 const situacao = l[mapa.situacao] || '';
                 const statusNovo = converterStatusVivver(situacao, tipoAtendimento);
                 const dataAgenda = converterDataVivver(l[mapa.data_agenda]);
-                
+
                 registros.push({
                     linha: i + 1,
                     numero_solicitacao: numSolic,
@@ -2833,9 +2852,9 @@ function lerArquivoCSV(input) {
                     data_criacao_agendamento: converterDataVivver(l[mapa.data_criacao_agendamento])
                 });
             }
-            
+
             await simularImportacao(registros, erros);
-            
+
         } catch (err) {
             console.error(err);
             toast('❌ Erro ao ler arquivo: ' + err.message, 'error');
@@ -2843,44 +2862,43 @@ function lerArquivoCSV(input) {
             hideLoading();
         }
     };
-    
+
     reader.readAsArrayBuffer(file);
 }
 
 // Simula a importação (dry-run) — busca no banco e classifica
 async function simularImportacao(registros, erros) {
     if (!usuarioLogado) return;
-    
-    // Busca linhas existentes do município (com limite de segurança)
+
     const { data: existentes, error } = await supabaseClient
         .from('linha_cuidado')
         .select('id, numero_solicitacao, status, data_agendada, prontuario')
         .eq('municipio_id', usuarioLogado.municipio_id)
         .limit(5000);
-    
+
     if (error) { toast('❌ Erro ao buscar dados: ' + error.message, 'error'); return; }
-    
+
     const mapaExistentes = {};
     (existentes || []).forEach(e => { mapaExistentes[e.numero_solicitacao] = e; });
-    
+
     const ORDEM = {
         'agendada': 0, 'recepcionada': 1, 'atendida': 2, 'aguardando_exame': 3,
         'apto_retorno': 4, 'retorno_agendado': 5, 'retorno_recepcionado': 6,
         'oci_fechada': 7, 'apac_gerada': 8,
         'faltou': -1, 'retorno_faltou': -1, 'cancelada': -1, 'transferida': -1
     };
-    
+
     let novos = 0, atualizar = 0, ignorar = 0, errosValidacao = 0;
-    
+
     registros.forEach(r => {
         const existente = mapaExistentes[r.numero_solicitacao];
         let acao = 'novo';
         let motivo = '';
-        
+
         if (existente) {
             const idxAtual = ORDEM[existente.status] ?? -1;
             const idxNovo = ORDEM[r.status_novo] ?? -1;
-            
+
             if (['oci_fechada', 'apac_gerada'].includes(existente.status)) {
                 acao = 'ignorar'; motivo = 'OCI já finalizada';
             } else if (['faltou', 'retorno_faltou', 'cancelada', 'transferida'].includes(r.status_novo)) {
@@ -2894,52 +2912,52 @@ async function simularImportacao(registros, erros) {
                 acao = 'ignorar'; motivo = 'Status igual ou anterior';
             }
         }
-        
+
         r.acao = acao;
         r.motivo = motivo;
         r.existente_status = existente?.status || '—';
-        
+
         if (acao === 'novo') novos++;
         else if (acao === 'atualizar') atualizar++;
         else ignorar++;
     });
-    
+
     console.log('🔍 SIMULAÇÃO CONCLUÍDA:', { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length });
-    
+
     importacaoPendente = { registros, erros, resumo: { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length + errosValidacao } };
-    
+
     renderizarPreviewImportacao(importacaoPendente);
 }
 
 // Renderiza a pré-visualização na tela
 function renderizarPreviewImportacao(dados) {
     const { registros, erros, resumo } = dados;
-    
+
     document.getElementById('infoArquivo').classList.remove('hidden');
     document.getElementById('infoArquivo').innerHTML = `<p class="text-sm font-bold text-slate-700"><i class="fas fa-file text-blue-500 mr-2"></i> ${registros.length} linhas lidas do arquivo</p>`;
-    
+
     document.getElementById('previewImportacao').classList.remove('hidden');
     document.getElementById('resultadoImportacao').classList.add('hidden');
-    
+
     document.getElementById('resumoImportacao').innerHTML = `
         <div class="bg-blue-50 rounded-xl p-3 text-center"><p class="text-[10px] text-blue-600 font-bold uppercase">Lidos</p><p class="text-2xl font-black text-blue-700">${resumo.lidos}</p></div>
         <div class="bg-emerald-50 rounded-xl p-3 text-center"><p class="text-[10px] text-emerald-600 font-bold uppercase">Novos</p><p class="text-2xl font-black text-emerald-700">${resumo.novos}</p></div>
         <div class="bg-amber-50 rounded-xl p-3 text-center"><p class="text-[10px] text-amber-600 font-bold uppercase">Atualizar</p><p class="text-2xl font-black text-amber-700">${resumo.atualizar}</p></div>
         <div class="bg-slate-50 rounded-xl p-3 text-center"><p class="text-[10px] text-slate-600 font-bold uppercase">Ignorar</p><p class="text-2xl font-black text-slate-700">${resumo.ignorar}</p></div>
     `;
-    
+
     const tbody = document.getElementById('tabelaPreviewImportacao');
     if (registros.length === 0) {
         tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-400 font-bold">Nenhum registro válido</td></tr>';
         return;
     }
-    
+
     const mapaAcao = {
         'novo': { t: '➕ Novo', c: 'bg-blue-100 text-blue-700' },
         'atualizar': { t: '🔄 Atualizar', c: 'bg-amber-100 text-amber-700' },
         'ignorar': { t: '⏭️ Ignorar', c: 'bg-slate-100 text-slate-600' }
     };
-    
+
     tbody.innerHTML = registros.slice(0, 10).map((r, i) => {
         const a = mapaAcao[r.acao] || mapaAcao['ignorar'];
         const stNovo = getStatusBadge(r.status_novo);
