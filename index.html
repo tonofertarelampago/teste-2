@@ -2859,7 +2859,7 @@ function lerArquivoCSV(input) {
                 const numSolic = l[mapa.numero_solicitacao]?.toString().trim();
                 if (!numSolic) { erros.push(`Linha ${i + 1}: sem Nº Solicitação`); continue; }
 
-                const pront = extrairProntuarioVivver(l[mapa.pront_externo] || l[mapa.prontuario]);
+                const pront = extrairProntuarioVivver(l[mapa.prontuario] || l[mapa.pront_externo]);
                 if (!pront) { erros.push(`Linha ${i + 1}: sem prontuário`); continue; }
 
                 const cpf = (l[mapa.cpf] || '').toString().replace(/\D/g, '');
