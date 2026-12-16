@@ -2749,14 +2749,12 @@ function lerArquivoCSV(input) {
     showLoading();
     const reader = new FileReader();
     
-    reader.onload = async (e) => {
+        reader.onload = async (e) => {
         try {
             const data = new Uint8Array(e.target.result);
             
-            // Lê como UTF-8 (simples e direto)
-            const texto = new TextDecoder('utf-8').decode(data);
-            
-            const workbook = XLSX.read(texto, { type: 'string' });
+            // Lê o arquivo diretamente como array (SheetJS decodifica com codepage 1252 = Latin1)
+            const workbook = XLSX.read(data, { type: 'array', codepage: 1252 });
             const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
             const linhas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1 });
             
