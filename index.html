@@ -171,7 +171,6 @@
         .btn-estornar-oci:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(245,158,11,0.4); }
     </style>
 </head>
-
 <body>
 
 <div class="toast-container" id="toastContainer"></div>
@@ -204,246 +203,28 @@
             </div>
         </div>
         <button id="btnLogin" class="w-full mt-6 bg-blue-600 text-white py-3.5 rounded-xl font-bold hover:bg-blue-700 transition-all">🔓 ENTRAR NA FERRAMENTA</button>
-    </div>
-</div>
-
-<!-- MODAL ADMIN -->
-<div id="modalAdmin" class="modal-overlay">
-    <div class="bg-white rounded-3xl p-6 w-full max-w-4xl shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-5">
-            <h2 class="text-xl font-extrabold flex items-center gap-2"><span class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center">⚙️</span>Painel do Administrador</h2>
-            <button onclick="fecharModal('modalAdmin')" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
-        </div>
-        <div class="flex gap-2 border-b mb-4 overflow-x-auto pb-2">
-            <button onclick="switchAdminTab('usuarios')" id="adminTab-usuarios" class="admin-tab-btn text-purple-600 border-b-2 border-purple-600">👥 Usuários</button>
-            <button onclick="switchAdminTab('novo')" id="adminTab-novo" class="admin-tab-btn text-slate-400">➕ Novo</button>
-            <button onclick="switchAdminTab('logs')" id="adminTab-logs" class="admin-tab-btn text-slate-400">📋 Logs</button>
-            <button onclick="switchAdminTab('migracao')" id="adminTab-migracao" class="admin-tab-btn text-slate-400">🔄 Migração</button>
-        </div>
-        
-        <div id="adminContent-usuarios" class="admin-content">
-            <div class="mb-3 flex gap-3 flex-wrap">
-                <input type="text" id="adminBuscaUsuario" placeholder="🔍 Buscar usuário..." class="flex-1 px-4 py-2 border rounded-xl text-sm min-w-[150px]" oninput="renderizarListaUsuarios()">
-                <button onclick="renderizarListaUsuarios()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold">🔄 Atualizar</button>
-            </div>
-            <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
-                <table class="w-full text-sm">
-                    <thead><tr class="bg-slate-50 sticky top-0">
-                        <th class="px-3 py-2 text-left text-xs font-bold">Nome</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">CPF</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">E-mail</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">UBS</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">Tipo</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">Ações</th>
-                    </tr></thead>
-                    <tbody id="adminTabelaUsuarios"></tbody>
-                </table>
-            </div>
-        </div>
-        
-        <div id="adminContent-novo" class="admin-content hidden">
-            <div class="space-y-3">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Nome *</label><input type="text" id="adminNovoNome" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">CPF *</label><input type="text" id="adminNovoCPF" class="w-full px-3 py-2 border rounded-xl text-sm" maxlength="14" oninput="mascaraCPF(this)"></div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Senha (6 dígitos) *</label><input type="password" id="adminNovoSenha" class="w-full px-3 py-2 border rounded-xl text-sm" maxlength="6"></div>
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">E-mail *</label><input type="email" id="adminNovoEmail" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Telefone</label><input type="text" id="adminNovoTelefone" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Tipo *</label>
-                        <select id="adminNovoTipo" class="w-full px-3 py-2 border rounded-xl text-sm" onchange="toggleUbsField()">
-                            <option value="usuario">Usuário Comum</option>
-                            <option value="admin">Administrador</option>
-                            <option value="admin_apac">Admin APAC</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="adminNovoUbsDiv" style="display: none;">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Unidade de Saúde *</label>
-                    <select id="adminNovoUbs" class="w-full px-3 py-2 border rounded-xl text-sm"><option value="">Selecione a UBS</option></select>
-                </div>
-                <button onclick="cadastrarUsuarioAdmin()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-bold hover:bg-purple-700">✅ Cadastrar Usuário</button>
-            </div>
-        </div>
-        
-        <div id="adminContent-logs" class="admin-content hidden">
-            <div class="mb-3 flex gap-3 flex-wrap">
-                <input type="text" id="adminBuscaLogs" placeholder="🔍 Buscar logs..." class="flex-1 px-4 py-2 border rounded-xl text-sm min-w-[150px]" oninput="renderizarLogs()">
-                <button onclick="renderizarLogs()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold">🔄 Atualizar</button>
-            </div>
-            <div class="overflow-x-auto max-h-96 overflow-y-auto">
-                <table class="w-full text-sm">
-                    <thead><tr class="bg-slate-50 sticky top-0">
-                        <th class="px-3 py-2 text-left text-xs font-bold">Data/Hora</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">Usuário</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">Ação</th>
-                        <th class="px-3 py-2 text-left text-xs font-bold">Descrição</th>
-                    </tr></thead>
-                    <tbody id="adminTabelaLogs"></tbody>
-                </table>
-            </div>
-        </div>
-        
-        <div id="adminContent-migracao" class="admin-content hidden">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-white border rounded-xl p-4">
-                    <h3 class="font-bold text-sm mb-3 text-purple-700">⬆️ Migrar para Admin APAC</h3>
-                    <div class="space-y-3">
-                        <select id="migrarSelectUsuario" class="w-full px-3 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Selecione...</option></select>
-                        <button onclick="migrarUsuarioParaAPAC()" class="w-full bg-purple-600 text-white py-2 rounded-xl font-bold text-sm hover:bg-purple-700">🔄 Migrar</button>
-                    </div>
-                </div>
-                <div class="bg-white border rounded-xl p-4">
-                    <h3 class="font-bold text-sm mb-3 text-amber-700">⬇️ Reverter para Admin</h3>
-                    <div class="space-y-3">
-                        <select id="reverterSelectUsuario" class="w-full px-3 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Selecione...</option></select>
-                        <input type="text" id="reverterMotivo" placeholder="Motivo" class="w-full px-3 py-2 border rounded-xl text-sm">
-                        <button onclick="reverterUsuarioParaAdmin()" class="w-full bg-amber-600 text-white py-2 rounded-xl font-bold text-sm hover:bg-amber-700">⬇️ Reverter</button>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-4 bg-white border rounded-xl p-4">
-                <h3 class="font-bold text-sm mb-3 text-indigo-700">📋 Admin APAC Atuais</h3>
-                <div class="overflow-x-auto max-h-64 overflow-y-auto">
-                    <table class="w-full text-sm">
-                        <thead><tr class="bg-slate-50">
-                            <th class="px-3 py-2 text-left text-xs font-bold">Nome</th>
-                            <th class="px-3 py-2 text-left text-xs font-bold">CPF</th>
-                            <th class="px-3 py-2 text-left text-xs font-bold">E-mail</th>
-                            <th class="px-3 py-2 text-left text-xs font-bold">UBS</th>
-                            <th class="px-3 py-2 text-left text-xs font-bold">Migrado em</th>
-                        </tr></thead>
-                        <tbody id="adminTabelaAPAC"></tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="mt-4">
+            <p class="text-xs text-rose-500 cursor-pointer hover:underline font-bold" onclick="showScreen('screenReset')">🔑 Esqueci a senha / Redefinir</p>
         </div>
     </div>
 </div>
 
-<!-- MODAL EDITAR USUÁRIO -->
-<div id="modalEditarUsuario" class="modal-overlay">
-    <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl mx-4">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-xl font-extrabold flex items-center gap-2"><span class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">✏️</span>Editar Usuário</h2>
-            <button onclick="fecharModal('modalEditarUsuario')" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+<!-- TELA DE REDEFINIR SENHA -->
+<div id="screenReset" class="screen fixed inset-0 z-[9999]" style="background: linear-gradient(135deg, #0a1929 0%, #0f2b3d 50%, #1a3a4a 100%);">
+    <div class="bg-white rounded-3xl p-8 md:p-10 w-full max-w-md shadow-2xl text-center border border-slate-100 mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="w-20 h-20 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-4xl mx-auto mb-4">🔑</div>
+        <h1 class="text-2xl font-extrabold text-slate-800 mb-1">Redefinir Senha</h1>
+        <p class="text-slate-500 text-sm mb-6">Digite seus dados + código do administrador</p>
+        <div class="text-left space-y-4">
+            <div><label class="block text-xs font-bold uppercase text-slate-600 mb-1">CPF *</label><input type="text" id="resetCPF" placeholder="000.000.000-00" maxlength="14" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl outline-none focus:border-blue-500" oninput="mascaraCPF(this)"></div>
+            <div><label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da sua Mãe (opcional)</label><input type="text" id="resetNomeMae" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl outline-none focus:border-blue-500"></div>
+            <div><label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cidade Natal *</label><input type="text" id="resetCidadeNatal" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl outline-none focus:border-blue-500"></div>
+            <div><label class="block text-xs font-bold uppercase text-slate-600 mb-1">Código do Administrador *</label><input type="text" id="resetCodigo" placeholder="123456" maxlength="6" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl outline-none focus:border-blue-500 text-center text-xl font-bold tracking-widest"></div>
+            <div><label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nova Senha (6 dígitos) *</label><div class="relative"><input type="password" id="resetNovaSenha" maxlength="6" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl outline-none focus:border-blue-500 pr-12"><button type="button" onclick="toggleSenha('resetNovaSenha', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="far fa-eye"></i></button></div></div>
+            <div><label class="block text-xs font-bold uppercase text-slate-600 mb-1">Confirmar Senha *</label><div class="relative"><input type="password" id="resetConfirmaSenha" maxlength="6" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl outline-none focus:border-blue-500 pr-12"><button type="button" onclick="toggleSenha('resetConfirmaSenha', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="far fa-eye"></i></button></div></div>
         </div>
-        <div class="space-y-3">
-            <input type="hidden" id="editUsuarioId">
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nome *</label><input type="text" id="editUsuarioNome" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">CPF</label><input type="text" id="editUsuarioCPF" class="w-full px-3 py-2 border rounded-xl text-sm bg-slate-100" readonly></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">E-mail</label><input type="email" id="editUsuarioEmail" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Telefone</label><input type="text" id="editUsuarioTelefone" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nova Senha</label><input type="password" id="editUsuarioSenha" class="w-full px-3 py-2 border rounded-xl text-sm" maxlength="6" placeholder="Deixe em branco para não alterar"></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Tipo *</label>
-                <select id="editUsuarioTipo" class="w-full px-3 py-2 border rounded-xl text-sm" onchange="toggleEditUbsField()">
-                    <option value="usuario">Usuário Comum</option>
-                    <option value="admin">Administrador</option>
-                    <option value="admin_apac">Admin APAC</option>
-                </select>
-            </div>
-            <div id="editUsuarioUbsDiv" style="display: none;">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Unidade de Saúde</label>
-                <select id="editUsuarioUbs" class="w-full px-3 py-2 border rounded-xl text-sm"><option value="">Selecione a UBS</option></select>
-            </div>
-            <button onclick="salvarEdicaoUsuario()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">💾 Salvar</button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL RELATÓRIO APAC -->
-<div id="modalRelatorioAPAC" class="modal-overlay">
-    <div class="bg-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-xl font-extrabold flex items-center gap-2"><span class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center">📑</span>Gerar Relatório APAC</h2>
-            <button onclick="fecharModal('modalRelatorioAPAC')" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
-        </div>
-        <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 mb-4">
-            <p class="text-sm text-purple-700 font-bold">📋 Gera um arquivo Excel com TODOS os dados dos pacientes</p>
-            <p class="text-xs text-purple-600">⚠️ Apenas Administradores e Admin APAC têm acesso.</p>
-        </div>
-        <div class="space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-bold text-slate-600 mb-1">Data Início *</label><input type="date" id="apacDataInicio" class="w-full px-4 py-2 border rounded-xl text-sm"></div>
-                <div><label class="block text-xs font-bold text-slate-600 mb-1">Data Fim *</label><input type="date" id="apacDataFim" class="w-full px-4 py-2 border rounded-xl text-sm"></div>
-            </div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Especialidade</label>
-                <select id="apacEspecialidade" class="w-full px-4 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Todas</option></select>
-            </div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Unidade de Saúde</label>
-                <select id="apacUBS" class="w-full px-4 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Todas</option></select>
-            </div>
-            <button onclick="gerarRelatorioAPAC()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-bold hover:bg-purple-700"><i class="fas fa-file-excel mr-2"></i>Gerar Excel</button>
-        </div>
-        <div id="apacStatus" class="mt-4 hidden"></div>
-    </div>
-</div>
-
-<!-- MODAL FECHAR OCI -->
-<div id="modalFecharOCI" class="modal-overlay">
-    <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-lg shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
-        <div class="text-center mb-6">
-            <div class="w-20 h-20 bg-gradient-to-br from-purple-100 to-fuchsia-200 text-purple-600 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg">🔒</div>
-            <h2 class="text-xl font-extrabold text-slate-800">Fechar OCI</h2>
-            <p class="text-sm text-slate-500 mt-1">Confirme os dados antes de finalizar</p>
-        </div>
-        <div class="bg-gradient-to-br from-purple-50 to-fuchsia-50 border-2 border-purple-100 rounded-2xl p-5 mb-5 space-y-2">
-            <div class="flex justify-between text-sm"><span class="text-slate-500 font-bold">Nº Solicitação:</span><span class="font-extrabold text-purple-700" id="fecharOCINumero">—</span></div>
-            <div class="flex justify-between text-sm"><span class="text-slate-500 font-bold">Paciente:</span><span class="font-extrabold text-slate-800" id="fecharOCIPaciente">—</span></div>
-            <div class="flex justify-between text-sm"><span class="text-slate-500 font-bold">Especialidade:</span><span class="font-extrabold text-slate-800" id="fecharOCIEsp">—</span></div>
-        </div>
-        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-5">
-            <p class="text-xs text-amber-700 font-bold flex items-start gap-2"><i class="fas fa-exclamation-triangle mt-0.5"></i><span><strong>Atenção:</strong> Após fechar a OCI, o paciente sai da lista de retornos recepcionados e vai para "OCIs Fechadas". Você poderá estornar depois se necessário.</span></p>
-        </div>
-        <input type="hidden" id="fecharOCIId">
-        <div class="space-y-3 mb-6">
-            <p class="text-sm font-extrabold text-slate-700 mb-3">Escolha uma opção:</p>
-            <label class="block cursor-pointer p-3 border-2 border-purple-100 rounded-xl hover:bg-purple-50 transition-all">
-                <input type="radio" name="opcaoFechar" value="sem_apac" checked onchange="toggleCampoAPAC()" class="mr-2 w-4 h-4 accent-purple-500">
-                <span class="font-bold text-slate-800">🔒 Fechar OCI sem APAC</span>
-                <p class="text-xs text-slate-500 ml-6 mt-1">Caso encerrado sem procedimento de alto custo</p>
-            </label>
-            <label class="block cursor-pointer p-3 border-2 border-pink-100 rounded-xl hover:bg-pink-50 transition-all">
-                <input type="radio" name="opcaoFechar" value="com_apac" onchange="toggleCampoAPAC()" class="mr-2 w-4 h-4 accent-purple-500">
-                <span class="font-bold text-slate-800">📑 Fechar OCI e registrar APAC</span>
-                <p class="text-xs text-slate-500 ml-6 mt-1">Para casos que geram APAC</p>
-            </label>
-        </div>
-        <div id="camposAPAC" class="hidden bg-gradient-to-br from-pink-50 to-rose-50 border-2 border-pink-200 rounded-2xl p-5 mb-5">
-            <p class="text-sm font-extrabold text-pink-700 mb-4 flex items-center gap-2"><i class="fas fa-file-medical"></i> Dados da APAC</p>
-            <div class="space-y-3">
-                <div><label class="text-xs text-pink-600 font-bold block mb-1">Nº APAC *</label><input type="text" id="fecharOCINumeroAPAC" placeholder="Digite o número da APAC..." class="w-full px-4 py-2 border-2 border-pink-200 rounded-xl text-sm outline-none focus:border-pink-400"></div>
-                <div><label class="text-xs text-pink-600 font-bold block mb-1">Data Emissão APAC</label><input type="date" id="fecharOCIDataAPAC" class="w-full px-4 py-2 border-2 border-pink-200 rounded-xl text-sm outline-none focus:border-pink-400"></div>
-            </div>
-        </div>
-        <div class="flex gap-3">
-            <button onclick="fecharModal('modalFecharOCI')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm transition-all">❌ CANCELAR</button>
-            <button onclick="confirmarFecharOCI()" class="flex-1 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white py-3 rounded-xl font-extrabold transition-all transform hover:-translate-y-0.5 shadow-lg">✅ CONFIRMAR</button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL ESTORNAR OCI -->
-<div id="modalEstornarOCI" class="modal-overlay">
-    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl mx-4">
-        <div class="text-center mb-5">
-            <div class="w-20 h-20 bg-gradient-to-br from-amber-100 to-orange-200 text-amber-600 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg">↩️</div>
-            <h2 class="text-xl font-extrabold text-slate-800">Estornar OCI</h2>
-            <p class="text-sm text-slate-500 mt-1">Esta ação volta o status anterior</p>
-        </div>
-        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-5 mb-5">
-            <p class="text-sm text-slate-700 mb-3" id="estornarOCITexto">Tem certeza que deseja estornar esta OCI?</p>
-            <p class="text-xs text-amber-700 font-bold mt-2" id="estornarOCIInfo"></p>
-        </div>
-        <input type="hidden" id="estornarOCIId">
-        <input type="hidden" id="estornarOCIStatusAtual">
-        <div class="flex gap-3">
-            <button onclick="confirmarEstornarOCI()" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white py-3 rounded-xl font-extrabold transition-all transform hover:-translate-y-0.5 shadow-lg">↩️ ESTORNAR</button>
-            <button onclick="fecharModal('modalEstornarOCI')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold transition-all">CANCELAR</button>
-        </div>
+        <button id="btnResetConfirmar" class="w-full mt-6 bg-rose-600 text-white py-3.5 rounded-xl font-bold hover:bg-rose-700">✅ REDEFINIR SENHA</button>
+        <p class="text-sm text-slate-500 mt-4"><span onclick="showScreen('screenLogin')" class="text-blue-600 font-bold hover:underline cursor-pointer">← Voltar ao Login</span></p>
     </div>
 </div>
 
@@ -475,8 +256,8 @@
                     <a href="#" onclick="switchTab('monitoramento-exames');return false;" class="sidebar-item sub-item" data-tab="monitoramento-exames"><i class="fas fa-flask w-4 text-pink-400"></i> Monitor. Exames</a>
                     <a href="#" onclick="switchTab('primeira-consulta-agendadas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-agendadas"><i class="fas fa-clock w-4 text-sky-400"></i> 1ª Cons. Agendadas</a>
                     <a href="#" onclick="switchTab('primeira-consulta-recepcionadas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-recepcionadas"><i class="fas fa-user w-4 text-cyan-400"></i> 1ª Consulta Recepcionadas</a>
-<a                  href="#" onclick="switchTab('primeira-consulta-atendidas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-atendidas"><i class="fas fa-user-md w-4 text-teal-400"></i> 1ª Consulta Atendidas</a>
-<a                  href="#" onclick="switchTab('primeira-consulta');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta"><i class="fas fa-clipboard-check w-4 text-cyan-400"></i> 1ª Cons. Recep./Atend.</a>
+                    <a href="#" onclick="switchTab('primeira-consulta-atendidas');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta-atendidas"><i class="fas fa-user-md w-4 text-teal-400"></i> 1ª Consulta Atendidas</a>
+                    <a href="#" onclick="switchTab('primeira-consulta');return false;" class="sidebar-item sub-item" data-tab="primeira-consulta"><i class="fas fa-clipboard-check w-4 text-cyan-400"></i> 1ª Cons. Recep./Atend.</a>
                     <a href="#" onclick="switchTab('aptos-retorno');return false;" class="sidebar-item sub-item" data-tab="aptos-retorno"><i class="fas fa-check-circle w-4 text-emerald-400"></i> Aptos p/ Retorno</a>
                     <a href="#" onclick="switchTab('retornos-agendados');return false;" class="sidebar-item sub-item" data-tab="retornos-agendados"><i class="fas fa-calendar-plus w-4 text-blue-400"></i> Retornos Agendados</a>
                     <a href="#" onclick="switchTab('retornos-recepcionados');return false;" class="sidebar-item sub-item" data-tab="retornos-recepcionados"><i class="fas fa-calendar-check w-4 text-teal-400"></i> Ret. Recepcionados</a>
@@ -559,7 +340,8 @@
         </header>
 
         <div class="flex-1 overflow-y-auto p-3 md:p-5 lg:p-6" id="mainContent">
-        <!-- ABA 1: LÓGICA E INDICADORES -->
+
+<!-- ABA 1: LÓGICA E INDICADORES -->
 <div id="content-logica-indicadores" class="tab-content active space-y-5">
     <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-5 md:p-6 text-white shadow-lg">
         <h2 class="text-lg md:text-xl font-extrabold mb-2"><i class="fas fa-brain mr-2"></i> Lógica e Indicadores da Ferramenta OCI v07.3</h2>
@@ -803,7 +585,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Pront</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data Agenda</th>
@@ -816,41 +600,7 @@
     </div>
 </div>
 
-<!-- ABA 6: 1ª CONSULTA RECEPCIONADAS / ATENDIDAS (Consolidado) -->
-<div id="content-primeira-consulta" class="tab-content space-y-4">
-    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-        <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
-            <h3 class="text-lg font-bold">🆕 1ª Consulta Recep. / Atend. (Consolidado)</h3>
-            <div class="flex gap-2 flex-wrap">
-                <input type="text" id="buscaPrimeiraConsulta" placeholder="Buscar..." class="px-3 py-2 border rounded-xl text-sm w-48" oninput="filtrarTabela('primeira-consulta')">
-                <select id="paginaPrimeiraConsulta" class="px-3 py-2 border rounded-xl text-sm filter-select-custom" onchange="mudarPagina('primeira-consulta')">
-                    <option value="15">15</option><option value="30">30</option><option value="50">50</option><option value="100" selected>100</option>
-                </select>
-                <button onclick="exportarExcel('primeira-consulta')" class="bg-cyan-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-cyan-700"><i class="fas fa-download"></i> Excel</button>
-            </div>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full tabela-colunas text-sm">
-                <thead><tr class="bg-slate-50">
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Nº Solic 1ª</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Pront</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Operador</th>
-                </tr></thead>
-                <tbody id="tabelaPrimeiraConsulta"></tbody>
-            </table>
-        </div>
-        <div class="p-4 border-t" id="paginacaoPrimeiraConsulta"></div>
-    </div>
-</div>
-
-<!-- ABA 6A: 1ª CONSULTA RECEPCIONADAS -->
+<!-- ABA 6: 1ª CONSULTA RECEPCIONADAS -->
 <div id="content-primeira-consulta-recepcionadas" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -871,7 +621,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -884,7 +636,7 @@
     </div>
 </div>
 
-<!-- ABA 6B: 1ª CONSULTA ATENDIDAS -->
+<!-- ABA 7: 1ª CONSULTA ATENDIDAS -->
 <div id="content-primeira-consulta-atendidas" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -905,7 +657,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -917,7 +671,44 @@
         <div class="p-4 border-t" id="paginacaoPrimeiraConsultaAtendidas"></div>
     </div>
 </div>
-<!-- ABA 7: APTOS PARA RETORNO -->
+
+<!-- ABA 8: 1ª CONSULTA RECEP./ATEND. (Consolidado) -->
+<div id="content-primeira-consulta" class="tab-content space-y-4">
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+        <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
+            <h3 class="text-lg font-bold">🆕 1ª Consulta Recep. / Atend. (Consolidado)</h3>
+            <div class="flex gap-2 flex-wrap">
+                <input type="text" id="buscaPrimeiraConsulta" placeholder="Buscar..." class="px-3 py-2 border rounded-xl text-sm w-48" oninput="filtrarTabela('primeira-consulta')">
+                <select id="paginaPrimeiraConsulta" class="px-3 py-2 border rounded-xl text-sm filter-select-custom" onchange="mudarPagina('primeira-consulta')">
+                    <option value="15">15</option><option value="30">30</option><option value="50">50</option><option value="100" selected>100</option>
+                </select>
+                <button onclick="exportarExcel('primeira-consulta')" class="bg-cyan-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-cyan-700"><i class="fas fa-download"></i> Excel</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full tabela-colunas text-sm">
+                <thead><tr class="bg-slate-50">
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Nº Solic 1ª</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Pront</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Operador</th>
+                </tr></thead>
+                <tbody id="tabelaPrimeiraConsulta"></tbody>
+            </table>
+        </div>
+        <div class="p-4 border-t" id="paginacaoPrimeiraConsulta"></div>
+    </div>
+</div>
+
+<!-- ABA 9: APTOS PARA RETORNO -->
 <div id="content-aptos-retorno" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -938,7 +729,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -951,7 +744,7 @@
     </div>
 </div>
 
-<!-- ABA 8: RETORNOS AGENDADOS -->
+<!-- ABA 10: RETORNOS AGENDADOS -->
 <div id="content-retornos-agendados" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -973,7 +766,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -987,7 +782,7 @@
     </div>
 </div>
 
-<!-- ABA 9: RETORNOS RECEPCIONADOS -->
+<!-- ABA 11: RETORNOS RECEPCIONADOS -->
 <div id="content-retornos-recepcionados" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -1009,7 +804,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -1024,7 +821,7 @@
     </div>
 </div>
 
-<!-- ABA 10: ABSENTEÍSMO 1ª CONSULTA -->
+<!-- ABA 12: ABSENTEÍSMO 1ª CONSULTA -->
 <div id="content-absenteismo-1consulta" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -1045,7 +842,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -1057,7 +856,7 @@
     </div>
 </div>
 
-<!-- ABA 11: ABSENTEÍSMO RETORNO -->
+<!-- ABA 13: ABSENTEÍSMO RETORNO -->
 <div id="content-absenteismo-retorno" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -1079,7 +878,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data Retorno</th>
@@ -1091,7 +892,7 @@
     </div>
 </div>
 
-<!-- ABA 12: OCI'S FECHADAS -->
+<!-- ABA 14: OCI'S FECHADAS -->
 <div id="content-apac" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -1121,7 +922,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -1135,7 +938,7 @@
     </div>
 </div>
 
-<!-- ABA 13: APAC'S GERADAS -->
+<!-- ABA 15: APAC'S GERADAS -->
 <div id="content-apacs-geradas" class="tab-content space-y-4">
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
@@ -1165,7 +968,9 @@
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Paciente</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">CPF</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">UBS</th>
-                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Especialidade (CBO)</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Grupo</th>
+                    <th class="px-2 py-2 text-xs font-bold uppercase text-left">Procedimento</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Médico</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Local</th>
                     <th class="px-2 py-2 text-xs font-bold uppercase text-left">Data 1ª Cons</th>
@@ -1180,7 +985,7 @@
     </div>
 </div>
 
-            <!-- ABA 14: IMPORTAR RELATÓRIO DIÁRIO (CSV/Excel) -->
+<!-- ABA 16: IMPORTAR RELATÓRIO DIÁRIO (CSV/Excel) -->
 <div id="content-importar-csv" class="tab-content space-y-5">
     <div class="bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-5 md:p-6 text-white shadow-lg">
         <h2 class="text-lg md:text-xl font-extrabold mb-2"><i class="fas fa-upload mr-2"></i> Importar Relatório Diário</h2>
@@ -1237,11 +1042,272 @@
         <div id="resultadoImportacaoConteudo"></div>
     </div>
 </div>
-            
+
         </div> <!-- FECHA mainContent -->
     </main>
 </div> <!-- FECHA screenSistema -->
 
+<!-- MODAL ADMIN -->
+<div id="modalAdmin" class="modal-overlay">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-4xl shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-5">
+            <h2 class="text-xl font-extrabold flex items-center gap-2"><span class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center">⚙️</span>Painel do Administrador</h2>
+            <button onclick="fecharModal('modalAdmin')" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+        </div>
+        <div class="flex gap-2 border-b mb-4 overflow-x-auto pb-2">
+            <button onclick="switchAdminTab('usuarios')" id="adminTab-usuarios" class="admin-tab-btn text-purple-600 border-b-2 border-purple-600">👥 Usuários</button>
+            <button onclick="switchAdminTab('novo')" id="adminTab-novo" class="admin-tab-btn text-slate-400">➕ Novo</button>
+            <button onclick="switchAdminTab('logs')" id="adminTab-logs" class="admin-tab-btn text-slate-400">📋 Logs</button>
+            <button onclick="switchAdminTab('migracao')" id="adminTab-migracao" class="admin-tab-btn text-slate-400">🔄 Migração</button>
+        </div>
+        
+        <div id="adminContent-usuarios" class="admin-content">
+            <div class="mb-3 flex gap-3 flex-wrap">
+                <input type="text" id="adminBuscaUsuario" placeholder="🔍 Buscar usuário..." class="flex-1 px-4 py-2 border rounded-xl text-sm min-w-[150px]" oninput="renderizarListaUsuarios()">
+                <button onclick="renderizarListaUsuarios()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold">🔄 Atualizar</button>
+            </div>
+            <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
+                <table class="w-full text-sm">
+                    <thead><tr class="bg-slate-50 sticky top-0">
+                        <th class="px-3 py-2 text-left text-xs font-bold">Nome</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">CPF</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">E-mail</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">UBS</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">Tipo</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">Ações</th>
+                    </tr></thead>
+                    <tbody id="adminTabelaUsuarios"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="adminContent-novo" class="admin-content hidden">
+            <div class="space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Nome *</label><input type="text" id="adminNovoNome" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">CPF *</label><input type="text" id="adminNovoCPF" class="w-full px-3 py-2 border rounded-xl text-sm" maxlength="14" oninput="mascaraCPF(this)"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Senha (6 dígitos) *</label><input type="password" id="adminNovoSenha" class="w-full px-3 py-2 border rounded-xl text-sm" maxlength="6"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">E-mail *</label><input type="email" id="adminNovoEmail" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Telefone</label><input type="text" id="adminNovoTelefone" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">Tipo *</label>
+                        <select id="adminNovoTipo" class="w-full px-3 py-2 border rounded-xl text-sm" onchange="toggleUbsField()">
+                            <option value="usuario">Usuário Comum</option>
+                            <option value="admin">Administrador</option>
+                            <option value="admin_apac">Admin APAC</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="adminNovoUbsDiv" style="display: none;">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Unidade de Saúde *</label>
+                    <select id="adminNovoUbs" class="w-full px-3 py-2 border rounded-xl text-sm"><option value="">Selecione a UBS</option></select>
+                </div>
+                <button onclick="cadastrarUsuarioAdmin()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-bold hover:bg-purple-700">✅ Cadastrar Usuário</button>
+            </div>
+        </div>
+        
+        <div id="adminContent-logs" class="admin-content hidden">
+            <div class="mb-3 flex gap-3 flex-wrap">
+                <input type="text" id="adminBuscaLogs" placeholder="🔍 Buscar logs..." class="flex-1 px-4 py-2 border rounded-xl text-sm min-w-[150px]" oninput="renderizarLogs()">
+                <button onclick="renderizarLogs()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold">🔄 Atualizar</button>
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-sm">
+                    <thead><tr class="bg-slate-50 sticky top-0">
+                        <th class="px-3 py-2 text-left text-xs font-bold">Data/Hora</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">Usuário</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">Ação</th>
+                        <th class="px-3 py-2 text-left text-xs font-bold">Descrição</th>
+                    </tr></thead>
+                    <tbody id="adminTabelaLogs"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="adminContent-migracao" class="admin-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white border rounded-xl p-4">
+                    <h3 class="font-bold text-sm mb-3 text-purple-700">⬆️ Migrar para Admin APAC</h3>
+                    <div class="space-y-3">
+                        <select id="migrarSelectUsuario" class="w-full px-3 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Selecione...</option></select>
+                        <button onclick="migrarUsuarioParaAPAC()" class="w-full bg-purple-600 text-white py-2 rounded-xl font-bold text-sm hover:bg-purple-700">🔄 Migrar</button>
+                    </div>
+                </div>
+                <div class="bg-white border rounded-xl p-4">
+                    <h3 class="font-bold text-sm mb-3 text-amber-700">⬇️ Reverter para Admin</h3>
+                    <div class="space-y-3">
+                        <select id="reverterSelectUsuario" class="w-full px-3 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Selecione...</option></select>
+                        <input type="text" id="reverterMotivo" placeholder="Motivo" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        <button onclick="reverterUsuarioParaAdmin()" class="w-full bg-amber-600 text-white py-2 rounded-xl font-bold text-sm hover:bg-amber-700">⬇️ Reverter</button>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 bg-white border rounded-xl p-4">
+                <h3 class="font-bold text-sm mb-3 text-indigo-700">📋 Admin APAC Atuais</h3>
+                <div class="overflow-x-auto max-h-64 overflow-y-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="bg-slate-50">
+                            <th class="px-3 py-2 text-left text-xs font-bold">Nome</th>
+                            <th class="px-3 py-2 text-left text-xs font-bold">CPF</th>
+                            <th class="px-3 py-2 text-left text-xs font-bold">E-mail</th>
+                            <th class="px-3 py-2 text-left text-xs font-bold">UBS</th>
+                            <th class="px-3 py-2 text-left text-xs font-bold">Migrado em</th>
+                        </tr></thead>
+                        <tbody id="adminTabelaAPAC"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR USUÁRIO -->
+<div id="modalEditarUsuario" class="modal-overlay">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl mx-4">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-extrabold flex items-center gap-2"><span class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">✏️</span>Editar Usuário</h2>
+            <button onclick="fecharModal('modalEditarUsuario')" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+        </div>
+        <div class="space-y-3">
+            <input type="hidden" id="editUsuarioId">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nome *</label><input type="text" id="editUsuarioNome" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">CPF</label><input type="text" id="editUsuarioCPF" class="w-full px-3 py-2 border rounded-xl text-sm bg-slate-100" readonly></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">E-mail</label><input type="email" id="editUsuarioEmail" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Telefone</label><input type="text" id="editUsuarioTelefone" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nova Senha</label><input type="password" id="editUsuarioSenha" class="w-full px-3 py-2 border rounded-xl text-sm" maxlength="6" placeholder="Deixe em branco para não alterar"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Tipo *</label>
+                <select id="editUsuarioTipo" class="w-full px-3 py-2 border rounded-xl text-sm" onchange="toggleEditUbsField()">
+                    <option value="usuario">Usuário Comum</option>
+                    <option value="admin">Administrador</option>
+                    <option value="admin_apac">Admin APAC</option>
+                </select>
+            </div>
+            <div id="editUsuarioUbsDiv" style="display: none;">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Unidade de Saúde</label>
+                <select id="editUsuarioUbs" class="w-full px-3 py-2 border rounded-xl text-sm"><option value="">Selecione a UBS</option></select>
+            </div>
+            <button onclick="salvarEdicaoUsuario()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">💾 Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RELATÓRIO APAC -->
+<div id="modalRelatorioAPAC" class="modal-overlay">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-extrabold flex items-center gap-2"><span class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center">📑</span>Gerar Relatório APAC</h2>
+            <button onclick="fecharModal('modalRelatorioAPAC')" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 mb-4">
+            <p class="text-sm text-purple-700 font-bold">📋 Gera um arquivo Excel com TODOS os dados dos pacientes</p>
+            <p class="text-xs text-purple-600">⚠️ Apenas Administradores e Admin APAC têm acesso.</p>
+        </div>
+        <div class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Data Início *</label><input type="date" id="apacDataInicio" class="w-full px-4 py-2 border rounded-xl text-sm"></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">Data Fim *</label><input type="date" id="apacDataFim" class="w-full px-4 py-2 border rounded-xl text-sm"></div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Especialidade</label>
+                <select id="apacEspecialidade" class="w-full px-4 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Todas</option></select>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Unidade de Saúde</label>
+                <select id="apacUBS" class="w-full px-4 py-2 border rounded-xl text-sm filter-select-custom"><option value="">Todas</option></select>
+            </div>
+            <button onclick="gerarRelatorioAPAC()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-bold hover:bg-purple-700"><i class="fas fa-file-excel mr-2"></i>Gerar Excel</button>
+        </div>
+        <div id="apacStatus" class="mt-4 hidden"></div>
+    </div>
+</div>
+
+<!-- MODAL FECHAR OCI -->
+<div id="modalFecharOCI" class="modal-overlay">
+    <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-lg shadow-2xl mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="text-center mb-6">
+            <div class="w-20 h-20 bg-gradient-to-br from-purple-100 to-fuchsia-200 text-purple-600 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg">🔒</div>
+            <h2 class="text-xl font-extrabold text-slate-800">Fechar OCI</h2>
+            <p class="text-sm text-slate-500 mt-1">Confirme os dados antes de finalizar</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-50 to-fuchsia-50 border-2 border-purple-100 rounded-2xl p-5 mb-5 space-y-2">
+            <div class="flex justify-between text-sm"><span class="text-slate-500 font-bold">Nº Solicitação:</span><span class="font-extrabold text-purple-700" id="fecharOCINumero">—</span></div>
+            <div class="flex justify-between text-sm"><span class="text-slate-500 font-bold">Paciente:</span><span class="font-extrabold text-slate-800" id="fecharOCIPaciente">—</span></div>
+            <div class="flex justify-between text-sm"><span class="text-slate-500 font-bold">Especialidade:</span><span class="font-extrabold text-slate-800" id="fecharOCIEsp">—</span></div>
+        </div>
+
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-5">
+            <p class="text-xs text-amber-700 font-bold flex items-start gap-2">
+                <i class="fas fa-exclamation-triangle mt-0.5"></i>
+                <span><strong>Atenção:</strong> Após fechar a OCI, o paciente sai da lista de retornos recepcionados e vai para "OCIs Fechadas". Você poderá estornar depois se necessário.</span>
+            </p>
+        </div>
+
+        <input type="hidden" id="fecharOCIId">
+
+        <div class="space-y-3 mb-6">
+            <p class="text-sm font-extrabold text-slate-700 mb-3">Escolha uma opção:</p>
+            
+            <label class="block cursor-pointer p-3 border-2 border-purple-100 rounded-xl hover:bg-purple-50 transition-all">
+                <input type="radio" name="opcaoFechar" value="sem_apac" checked onchange="toggleCampoAPAC()" class="mr-2 w-4 h-4 accent-purple-500">
+                <span class="font-bold text-slate-800">🔒 Fechar OCI sem APAC</span>
+                <p class="text-xs text-slate-500 ml-6 mt-1">Caso encerrado sem procedimento de alto custo</p>
+            </label>
+            
+            <label class="block cursor-pointer p-3 border-2 border-pink-100 rounded-xl hover:bg-pink-50 transition-all">
+                <input type="radio" name="opcaoFechar" value="com_apac" onchange="toggleCampoAPAC()" class="mr-2 w-4 h-4 accent-purple-500">
+                <span class="font-bold text-slate-800">📑 Fechar OCI e registrar APAC</span>
+                <p class="text-xs text-slate-500 ml-6 mt-1">Para casos que geram APAC</p>
+            </label>
+        </div>
+
+        <div id="camposAPAC" class="hidden bg-gradient-to-br from-pink-50 to-rose-50 border-2 border-pink-200 rounded-2xl p-5 mb-5">
+            <p class="text-sm font-extrabold text-pink-700 mb-4 flex items-center gap-2">
+                <i class="fas fa-file-medical"></i> Dados da APAC
+            </p>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-pink-600 font-bold block mb-1">Nº APAC *</label>
+                    <input type="text" id="fecharOCINumeroAPAC" placeholder="Digite o número da APAC..." class="w-full px-4 py-2 border-2 border-pink-200 rounded-xl text-sm outline-none focus:border-pink-400">
+                </div>
+                <div>
+                    <label class="text-xs text-pink-600 font-bold block mb-1">Data Emissão APAC</label>
+                    <input type="date" id="fecharOCIDataAPAC" class="w-full px-4 py-2 border-2 border-pink-200 rounded-xl text-sm outline-none focus:border-pink-400">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-3">
+            <button onclick="fecharModal('modalFecharOCI')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm transition-all">❌ CANCELAR</button>
+            <button onclick="confirmarFecharOCI()" class="flex-1 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white py-3 rounded-xl font-extrabold transition-all transform hover:-translate-y-0.5 shadow-lg">✅ CONFIRMAR</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ESTORNAR OCI -->
+<div id="modalEstornarOCI" class="modal-overlay">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl mx-4">
+        <div class="text-center mb-5">
+            <div class="w-20 h-20 bg-gradient-to-br from-amber-100 to-orange-200 text-amber-600 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-lg">↩️</div>
+            <h2 class="text-xl font-extrabold text-slate-800">Estornar OCI</h2>
+            <p class="text-sm text-slate-500 mt-1">Esta ação volta o status anterior</p>
+        </div>
+        
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-5 mb-5">
+            <p class="text-sm text-slate-700 mb-3" id="estornarOCITexto">Tem certeza que deseja estornar esta OCI?</p>
+            <p class="text-xs text-amber-700 font-bold mt-2" id="estornarOCIInfo"></p>
+        </div>
+
+        <input type="hidden" id="estornarOCIId">
+        <input type="hidden" id="estornarOCIStatusAtual">
+
+        <div class="flex gap-3">
+            <button onclick="confirmarEstornarOCI()" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white py-3 rounded-xl font-extrabold transition-all transform hover:-translate-y-0.5 shadow-lg">↩️ ESTORNAR</button>
+            <button onclick="fecharModal('modalEstornarOCI')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold transition-all">CANCELAR</button>
+        </div>
+    </div>
+</div>
 
 <script>
 // ============================================
@@ -1261,7 +1327,6 @@ let charts = {};
 let paginaAtual = {};
 let itensPorPagina = {};
 
-// Inicializa paginação
 ['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta-recepcionadas','primeira-consulta-atendidas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'].forEach(t => {
     paginaAtual[t] = 1;
     itensPorPagina[t] = 100;
@@ -1385,6 +1450,19 @@ function toggleFerramentas() {
     document.getElementById('ferramentasIcon').classList.toggle('open');
 }
 
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+    });
+    const el = document.getElementById(screenId);
+    if (el) {
+        el.classList.add('active');
+        if (screenId === 'screenSistema') el.style.display = 'flex';
+        else el.style.display = 'flex';
+    }
+}
+
 function switchTab(tabId) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     const target = document.getElementById('content-' + tabId);
@@ -1399,16 +1477,17 @@ function switchTab(tabId) {
     if (sidebarItem) sidebarItem.classList.add('active');
 
     const titles = {
-    'logica-indicadores': 'Lógica e Indicadores', 'visao-geral': 'Visão Geral',
-    'monitoramento': 'Monitoramento de Pacientes', 'monitoramento-exames': 'Monitoramento de Exames',
-    'primeira-consulta-agendadas': '1ª Consulta Agendadas',
-    'primeira-consulta-recepcionadas': '1ª Consulta Recepcionadas',
-    'primeira-consulta-atendidas': '1ª Consulta Atendidas',
-    'primeira-consulta': '1ª Consulta Recep./Atend. (Consolidado)',
-    'aptos-retorno': 'Aptos para Retorno', 'retornos-agendados': 'Retornos Agendados',
-    'retornos-recepcionados': 'Retornos Recepcionados', 'absenteismo-1consulta': 'Absenteísmo - 1ª Consulta',
-    'absenteismo-retorno': 'Absenteísmo - Retorno', 'apac': 'OCI\'s Fechadas', 'apacs-geradas': 'APAC\'s Geradas'
-};
+        'logica-indicadores': 'Lógica e Indicadores', 'visao-geral': 'Visão Geral',
+        'monitoramento': 'Monitoramento de Pacientes', 'monitoramento-exames': 'Monitoramento de Exames',
+        'primeira-consulta-agendadas': '1ª Consulta Agendadas',
+        'primeira-consulta-recepcionadas': '1ª Consulta Recepcionadas',
+        'primeira-consulta-atendidas': '1ª Consulta Atendidas',
+        'primeira-consulta': '1ª Consulta Recep./Atend. (Consolidado)',
+        'aptos-retorno': 'Aptos para Retorno', 'retornos-agendados': 'Retornos Agendados',
+        'retornos-recepcionados': 'Retornos Recepcionados', 'absenteismo-1consulta': 'Absenteísmo - 1ª Consulta',
+        'absenteismo-retorno': 'Absenteísmo - Retorno', 'apac': 'OCI\'s Fechadas',
+        'apacs-geradas': 'APAC\'s Geradas', 'importar-csv': 'Importar Relatório Diário'
+    };
     document.getElementById('headerTitle').textContent = titles[tabId] || tabId;
 
     if (window.innerWidth <= 1024) {
@@ -1443,7 +1522,7 @@ function atualizarSidebar() {
 }
 
 // ============================================
-// LOGIN E AUTENTICAÇÃO
+// LOGIN, REDEFINIR SENHA E AUTENTICAÇÃO
 // ============================================
 document.getElementById('btnLogin').addEventListener('click', async () => {
     const cpfInput = document.getElementById('loginCPF').value.replace(/\D/g, '');
@@ -1485,7 +1564,43 @@ document.getElementById('btnLogin').addEventListener('click', async () => {
     }
 });
 
-// Verifica sessão ativa ao carregar
+document.getElementById('btnResetConfirmar').addEventListener('click', async () => {
+    const cpf = document.getElementById('resetCPF').value.replace(/\D/g, '');
+    const nomeMae = document.getElementById('resetNomeMae').value.trim();
+    const cidadeNatal = document.getElementById('resetCidadeNatal').value.trim();
+    const codigo = document.getElementById('resetCodigo').value.trim();
+    const novaSenha = document.getElementById('resetNovaSenha').value;
+    const confirmaSenha = document.getElementById('resetConfirmaSenha').value;
+
+    if (!cpf || cpf.length !== 11) return toast('CPF inválido', 'warning');
+    if (!cidadeNatal) return toast('Informe a Cidade Natal', 'warning');
+    if (!codigo) return toast('Informe o Código do Administrador', 'warning');
+    if (!novaSenha || novaSenha.length < 6) return toast('Nova senha deve ter 6 dígitos', 'warning');
+    if (novaSenha !== confirmaSenha) return toast('As senhas não coincidem', 'warning');
+
+    showLoading();
+    try {
+        const { data, error } = await supabaseClient.rpc('redefinir_senha_admin_com_codigo', {
+            p_cpf: cpf,
+            p_nome_mae: nomeMae,
+            p_cidade_natal: cidadeNatal,
+            p_codigo: codigo,
+            p_nova_senha: novaSenha
+        });
+
+        hideLoading();
+        if (error || !data || !data.success) {
+            toast('❌ ' + (data?.message || error?.message || 'Erro ao redefinir senha'), 'error');
+            return;
+        }
+        toast('✅ Senha redefinida com sucesso!', 'success');
+        showScreen('screenLogin');
+    } catch (err) {
+        hideLoading();
+        toast('❌ Erro: ' + err.message, 'error');
+    }
+});
+
 window.addEventListener('DOMContentLoaded', async () => {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (session) {
@@ -1586,16 +1701,9 @@ function agruparPorProntuario(listaConsultas) {
 
     return Object.values(grupos).map(g => {
         let statusConsolidado = 'agendada';
-        
-        if (g.r && g.r.status) {
-            statusConsolidado = g.r.status;
-        } else if (g.p && g.p.status) {
-            statusConsolidado = g.p.status;
-        }
-
-        if (g.p && ['faltou', 'cancelada', 'transferida'].includes(g.p.status)) {
-            statusConsolidado = g.p.status;
-        }
+        if (g.r && g.r.status) statusConsolidado = g.r.status;
+        else if (g.p && g.p.status) statusConsolidado = g.p.status;
+        if (g.p && ['faltou', 'cancelada', 'transferida'].includes(g.p.status)) statusConsolidado = g.p.status;
 
         return {
             ...g,
@@ -1603,7 +1711,10 @@ function agruparPorProntuario(listaConsultas) {
             nome_paciente: (g.p && g.p.nome_paciente) || (g.r && g.r.nome_paciente) || 'Paciente',
             cpf_paciente: (g.p && g.p.cpf_paciente) || (g.r && g.r.cpf_paciente) || '',
             prontuario: (g.p && g.p.prontuario) || (g.r && g.r.prontuario) || '',
-            data_agendada: (g.p && g.p.data_agendada) || (g.r && g.r.data_agendada)
+            data_agendada: (g.p && g.p.data_agendada) || (g.r && g.r.data_agendada),
+            subgrupo_sigtap: (g.p && g.p.subgrupo_sigtap) || (g.r && g.r.subgrupo_sigtap) || '',
+            nome_especialidade: (g.p && g.p.nome_especialidade) || (g.r && g.r.nome_especialidade) || '',
+            nome_procedimento: (g.p && g.p.nome_procedimento) || (g.r && g.r.nome_procedimento) || ''
         };
     });
 }
@@ -1618,7 +1729,7 @@ function atualizarTudo() {
     atualizarIndicadores();
     renderizarGraficos();
     preencherSelectsFiltros();
-    renderizarListaEspecialidades(); 
+    renderizarListaEspecialidades();
 }
 
 async function atualizarDadosForcar() {
@@ -1630,41 +1741,43 @@ async function atualizarDadosForcar() {
 }
 
 function preencherSelectsFiltros() {
-    // Filtro de Especialidade da Visão Geral (mantém as OCIs)
     const selEsp = document.getElementById('filtroVisaoEspecialidade');
     if (selEsp) {
         selEsp.innerHTML = '<option value="">Todas</option>' + 
             especialidades.map(e => `<option value="${e.id}">${e.icone} ${e.nome}</option>`).join('');
     }
 
-    // Filtro de Especialidade do Monitoramento (lista os CBOs distintos)
     const selEspMon = document.getElementById('filtroEspecialidadeMonitoramento');
     if (selEspMon) {
-        // Pega os CBOs distintos das linhas do município
         const cbos = [...new Set(consultas.map(c => c.subgrupo_sigtap).filter(Boolean))].sort();
         selEspMon.innerHTML = '<option value="">Todas</option>' + 
             cbos.map(cbo => `<option value="${cbo}">${cbo}</option>`).join('');
     }
 }
 
-    function renderizarListaEspecialidades() {
+function renderizarListaEspecialidades() {
     const container = document.getElementById('listaEspecialidadesLogica');
     if (!container) return;
-    if (especialidades.length === 0) {
-        container.innerHTML = '<p class="text-slate-400 text-sm">Carregando...</p>';
+    if (!especialidades || especialidades.length === 0) {
+        container.innerHTML = '<p class="text-slate-400 text-sm">Nenhuma especialidade carregada.</p>';
         return;
     }
     const grupos = {};
     especialidades.forEach(e => {
-        if (!grupos[e.grupo_sigtap]) grupos[e.grupo_sigtap] = { icone: e.icone, nome: e.nome, qtd: 0 };
+        if (!grupos[e.grupo_sigtap]) {
+            grupos[e.grupo_sigtap] = { icone: e.icone || '', nome: e.nome || '', qtd: 0 };
+        }
         grupos[e.grupo_sigtap].qtd++;
     });
-    container.innerHTML = Object.entries(grupos).sort().map(([grupo, info]) => `
+    const ordenados = Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0]));
+    container.innerHTML = ordenados.map(([grupo, info]) => {
+        const nomeCurto = info.nome.split(' - ')[0].split(' OCI ')[0];
+        return `
         <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
-            <span class="text-sm font-bold text-slate-700">${info.icone} ${grupo} - ${info.nome.split(' - ')[0]}</span>
+            <span class="text-sm font-bold text-slate-700">${info.icone} ${grupo} — ${nomeCurto}</span>
             <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">${info.qtd} OCIs</span>
-        </div>
-    `).join('');
+        </div>`;
+    }).join('');
 }
 
 // ============================================
@@ -1768,17 +1881,16 @@ function getDadosFiltrados(tipo) {
         if (df) dados = dados.filter(c => c.data_apac && c.data_apac <= df);
     }
 
-
-const buscaMap = {
-    'monitoramento':'buscaMonitoramento','monitoramento-exames':'buscaMonitoramentoExames',
-    'primeira-consulta-agendadas':'buscaPrimeiraConsultaAgendadas',
-    'primeira-consulta-recepcionadas':'buscaPrimeiraConsultaRecepcionadas',
-    'primeira-consulta-atendidas':'buscaPrimeiraConsultaAtendidas',
-    'primeira-consulta':'buscaPrimeiraConsulta',
-    'aptos-retorno':'buscaAptosRetorno','retornos-agendados':'buscaRetornosAgendados',
-    'retornos-recepcionados':'buscaRetornosRecepcionados','absenteismo-1consulta':'buscaAbsenteismo1Consulta',
-    'absenteismo-retorno':'buscaAbsenteismoRetorno','apac':'buscaAPAC','apacs-geradas':'buscaAPACSGeradas'
-};
+    const buscaMap = {
+        'monitoramento':'buscaMonitoramento','monitoramento-exames':'buscaMonitoramentoExames',
+        'primeira-consulta-agendadas':'buscaPrimeiraConsultaAgendadas',
+        'primeira-consulta-recepcionadas':'buscaPrimeiraConsultaRecepcionadas',
+        'primeira-consulta-atendidas':'buscaPrimeiraConsultaAtendidas',
+        'primeira-consulta':'buscaPrimeiraConsulta',
+        'aptos-retorno':'buscaAptosRetorno','retornos-agendados':'buscaRetornosAgendados',
+        'retornos-recepcionados':'buscaRetornosRecepcionados','absenteismo-1consulta':'buscaAbsenteismo1Consulta',
+        'absenteismo-retorno':'buscaAbsenteismoRetorno','apac':'buscaAPAC','apacs-geradas':'buscaAPACSGeradas'
+    };
     const buscaEl = document.getElementById(buscaMap[tipo]);
     const busca = buscaEl ? buscaEl.value.toLowerCase() : '';
 
@@ -1798,7 +1910,7 @@ const buscaMap = {
     if (tipo === 'monitoramento') {
         const fe = document.getElementById('filtroEspecialidadeMonitoramento')?.value || '';
         const fs = document.getElementById('filtroStatusMonitoramento')?.value || '';
-        if (fe) dados = dados.filter(g => g.especialidade_id == parseInt(fe));
+        if (fe) dados = dados.filter(g => (g.p && g.p.subgrupo_sigtap === fe) || (g.r && g.r.subgrupo_sigtap === fe));
         if (fs) dados = dados.filter(g => g.statusConsolidado === fs);
     }
     if (tipo === 'monitoramento-exames') {
@@ -1847,6 +1959,9 @@ function getStatusBadge(status) {
     return map[status] || { t: status, c: 'bg-slate-100 text-slate-600' };
 }
 
+// ============================================
+// RENDERIZAÇÃO DAS TABELAS (TODAS AS ABAS COM CBO + GRUPO + PROCEDIMENTO)
+// ============================================
 function montarBotoesAcao(status, registroId) {
     if (!['admin', 'admin_apac'].includes(usuarioLogado.tipo)) return '';
     let botoes = '';
@@ -1854,6 +1969,16 @@ function montarBotoesAcao(status, registroId) {
     if (status === 'oci_fechada') botoes += `<button onclick="abrirModalEstornarOCI(${registroId}, 'oci_fechada')" class="btn-estornar-oci"><i class="fas fa-undo"></i> Estornar</button>`;
     if (status === 'apac_gerada') botoes += `<button onclick="abrirModalEstornarOCI(${registroId}, 'apac_gerada')" class="btn-estornar-oci"><i class="fas fa-undo"></i> Estornar</button>`;
     return botoes;
+}
+
+function getNomesExames(item) {
+    try {
+        const raw = (item && (item.exames_solicitados || item.exames_realizados)) || null;
+        if (!raw || raw === '[]' || raw === 'null') return '—';
+        const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!Array.isArray(arr) || arr.length === 0) return '—';
+        return arr.map(function(ex) { return ex.nome; }).filter(Boolean).join('; ') || '—';
+    } catch(e) { return '—'; }
 }
 
 function gerarLinhaTabela(tipo, item) {
@@ -1867,6 +1992,10 @@ function gerarLinhaTabela(tipo, item) {
     const prontPac = p.prontuario || pac.prontuario || '—';
     const primeiroNome = nomePac.split(' ')[0];
 
+    const cbo = item.subgrupo_sigtap || p.subgrupo_sigtap || r?.subgrupo_sigtap || '—';
+    const grupo = item.nome_especialidade || p.nome_especialidade || r?.nome_especialidade || '—';
+    const procedimento = item.nome_procedimento || p.nome_procedimento || r?.nome_procedimento || '—';
+
     if (tipo === 'monitoramento') {
         const dias = calcularDiasRestantes(item);
         const st = getStatusBadge(item.statusConsolidado);
@@ -1875,9 +2004,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 text-sm font-bold text-pink-600 text-left">${r ? (r.numero_solicitacao || '—') : '<span class="text-slate-300">—</span>'}</td>
             <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${p.subgrupo_sigtap || '—'}</span></td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${p.nome_especialidade || '—'}</span></td>
-            <td class="px-2 py-2 text-left">${p.nome_procedimento || '—'}</td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-left">${gerarTimeline(item.statusConsolidado)}</td>
             <td class="px-2 py-2 text-left"><span class="px-2 py-1 rounded-full text-xs font-bold ${st.c}">${st.t}</span></td>
             <td class="px-2 py-2 text-center text-sm font-bold">${formatarData(p.data_agendada)}</td>
@@ -1900,45 +2029,16 @@ function gerarLinhaTabela(tipo, item) {
         </tr>`;
     }
 
-    if (tipo === 'primeira-consulta-agendadas') {
-        return `<tr class="hover:bg-slate-50 border-b">
-            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
-            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
-            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
-            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
-            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
-            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
-            <td class="px-2 py-2 text-sm font-bold text-left">${formatarData(p.data_agendada)}</td>
-            <td class="px-2 py-2 text-sm text-left">${p.operador_agendamento || '—'}</td>
-        </tr>`;
-    }
-
-        if (tipo === 'primeira-consulta-recepcionadas' || tipo === 'primeira-consulta-atendidas') {
-        const st = getStatusBadge(p.status);
+    if (tipo === 'primeira-consulta-agendadas' || tipo === 'primeira-consulta-recepcionadas' || tipo === 'primeira-consulta-atendidas' || tipo === 'primeira-consulta') {
         return `<tr class="hover:bg-slate-50 border-b">
             <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
             <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
-            <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
-            <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
-            <td class="px-2 py-2 text-sm font-bold text-cyan-700 text-left">${formatarData(p.data_agendada)}</td>
-            <td class="px-2 py-2 text-sm font-bold text-indigo-700 text-left">${p.operador_agendamento || '—'}</td>
-        </tr>`;
-    }
-
-    if (tipo === 'primeira-consulta') {
-        const st = getStatusBadge(p.status);
-        return `<tr class="hover:bg-slate-50 border-b">
-            <td class="px-2 py-2 text-sm font-bold text-blue-600 text-left">${p.numero_solicitacao || '—'}</td>
-            <td class="px-2 py-2 text-sm font-bold text-purple-600 text-left">${prontPac}</td>
-            <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
-            <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
-            <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
             <td class="px-2 py-2 text-sm font-bold text-cyan-700 text-left">${formatarData(p.data_agendada)}</td>
@@ -1953,7 +2053,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${primeiroNome}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac).substring(0, 3) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${p.medico_retorno || p.medico_solicitante || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
             <td class="px-2 py-2 text-sm font-bold text-left">${formatarData(p.data_agendada)}</td>
@@ -1969,7 +2071,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${r ? (r.medico_retorno || r.medico_solicitante || '—') : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${r ? (r.local_retorno || r.local_consulta || '—') : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_agendada)}</td>
@@ -1988,7 +2092,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${r ? (r.medico_retorno || r.medico_solicitante || '—') : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${r ? (r.local_retorno || r.local_consulta || '—') : '—'}</td>
             <td class="px-2 py-2 text-sm font-bold text-cyan-700 text-left">${formatarData(p.data_agendada)}</td>
@@ -2005,7 +2111,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
             <td class="px-2 py-2 text-sm font-bold text-left">${formatarData(p.data_agendada)}</td>
@@ -2020,7 +2128,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${r ? (r.medico_retorno || r.medico_solicitante || '—') : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${r ? (r.local_retorno || r.local_consulta || '—') : '—'}</td>
             <td class="px-2 py-2 text-sm font-bold text-red-700 text-left">${r ? formatarData(r.data_agendada) : '—'}</td>
@@ -2036,7 +2146,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_agendada)}</td>
@@ -2054,7 +2166,9 @@ function gerarLinhaTabela(tipo, item) {
             <td class="px-2 py-2 font-bold text-sm text-left">${nomePac}</td>
             <td class="px-2 py-2 text-sm font-mono text-left">${cpfPac ? formatarCPF(cpfPac) : '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.unidade_basica_saude || '—'}</td>
-            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${esp.icone || ''} ${esp.nome || '—'}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-blue-50 rounded-full text-xs font-bold">${cbo}</span></td>
+            <td class="px-2 py-2 text-left"><span class="px-2 py-1 bg-amber-50 rounded-full text-xs font-bold">${grupo}</span></td>
+            <td class="px-2 py-2 text-left">${procedimento}</td>
             <td class="px-2 py-2 text-sm text-left">${p.medico_solicitante || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${p.local_consulta || '—'}</td>
             <td class="px-2 py-2 text-sm text-left">${formatarData(p.data_agendada)}</td>
@@ -2067,18 +2181,9 @@ function gerarLinhaTabela(tipo, item) {
     return '<tr><td colspan="20" class="text-center py-4 text-slate-400">Tipo não reconhecido</td></tr>';
 }
 
-function getNomesExames(item) {
-    try {
-        const raw = (item && (item.exames_solicitados || item.exames_realizados)) || null;
-        if (!raw || raw === '[]' || raw === 'null') return '—';
-        const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        if (!Array.isArray(arr) || arr.length === 0) return '—';
-        return arr.map(function(ex) { return ex.nome; }).filter(Boolean).join('; ') || '—';
-    } catch(e) { return '—'; }
-}
-
 function renderizarTabelas() {
     const tipos = ['monitoramento','monitoramento-exames','primeira-consulta-agendadas','primeira-consulta-recepcionadas','primeira-consulta-atendidas','primeira-consulta','aptos-retorno','retornos-agendados','retornos-recepcionados','absenteismo-1consulta','absenteismo-retorno','apac','apacs-geradas'];
+
     tipos.forEach(function(tipo) {
         const dados = getDadosFiltrados(tipo);
         const totalPag = Math.ceil(dados.length / itensPorPagina[tipo]) || 1;
@@ -2087,25 +2192,25 @@ function renderizarTabelas() {
         const pag = dados.slice(inicio, inicio + itensPorPagina[tipo]);
 
         const tid = {
-    'monitoramento':'tabelaMonitoramento','monitoramento-exames':'tabelaMonitoramentoExames',
-    'primeira-consulta-agendadas':'tabelaPrimeiraConsultaAgendadas',
-    'primeira-consulta-recepcionadas':'tabelaPrimeiraConsultaRecepcionadas',
-    'primeira-consulta-atendidas':'tabelaPrimeiraConsultaAtendidas',
-    'primeira-consulta':'tabelaPrimeiraConsulta',
-    'aptos-retorno':'tabelaAptosRetorno','retornos-agendados':'tabelaRetornosAgendados',
-    'retornos-recepcionados':'tabelaRetornosRecepcionados','absenteismo-1consulta':'tabelaAbsenteismo1Consulta',
-    'absenteismo-retorno':'tabelaAbsenteismoRetorno','apac':'tabelaAPAC','apacs-geradas':'tabelaAPACSGeradas'
-};
-const pid = {
-    'monitoramento':'paginacaoMonitoramento','monitoramento-exames':'paginacaoMonitoramentoExames',
-    'primeira-consulta-agendadas':'paginacaoPrimeiraConsultaAgendadas',
-    'primeira-consulta-recepcionadas':'paginacaoPrimeiraConsultaRecepcionadas',
-    'primeira-consulta-atendidas':'paginacaoPrimeiraConsultaAtendidas',
-    'primeira-consulta':'paginacaoPrimeiraConsulta',
-    'aptos-retorno':'paginacaoAptosRetorno','retornos-agendados':'paginacaoRetornosAgendados',
-    'retornos-recepcionados':'paginacaoRetornosRecepcionados','absenteismo-1consulta':'paginacaoAbsenteismo1Consulta',
-    'absenteismo-retorno':'paginacaoAbsenteismoRetorno','apac':'paginacaoAPAC','apacs-geradas':'paginacaoAPACSGeradas'
-};
+            'monitoramento':'tabelaMonitoramento','monitoramento-exames':'tabelaMonitoramentoExames',
+            'primeira-consulta-agendadas':'tabelaPrimeiraConsultaAgendadas',
+            'primeira-consulta-recepcionadas':'tabelaPrimeiraConsultaRecepcionadas',
+            'primeira-consulta-atendidas':'tabelaPrimeiraConsultaAtendidas',
+            'primeira-consulta':'tabelaPrimeiraConsulta',
+            'aptos-retorno':'tabelaAptosRetorno','retornos-agendados':'tabelaRetornosAgendados',
+            'retornos-recepcionados':'tabelaRetornosRecepcionados','absenteismo-1consulta':'tabelaAbsenteismo1Consulta',
+            'absenteismo-retorno':'tabelaAbsenteismoRetorno','apac':'tabelaAPAC','apacs-geradas':'tabelaAPACSGeradas'
+        };
+        const pid = {
+            'monitoramento':'paginacaoMonitoramento','monitoramento-exames':'paginacaoMonitoramentoExames',
+            'primeira-consulta-agendadas':'paginacaoPrimeiraConsultaAgendadas',
+            'primeira-consulta-recepcionadas':'paginacaoPrimeiraConsultaRecepcionadas',
+            'primeira-consulta-atendidas':'paginacaoPrimeiraConsultaAtendidas',
+            'primeira-consulta':'paginacaoPrimeiraConsulta',
+            'aptos-retorno':'paginacaoAptosRetorno','retornos-agendados':'paginacaoRetornosAgendados',
+            'retornos-recepcionados':'paginacaoRetornosRecepcionados','absenteismo-1consulta':'paginacaoAbsenteismo1Consulta',
+            'absenteismo-retorno':'paginacaoAbsenteismoRetorno','apac':'paginacaoAPAC','apacs-geradas':'paginacaoAPACSGeradas'
+        };
 
         const tEl = document.getElementById(tid[tipo]);
         const pEl = document.getElementById(pid[tipo]);
@@ -2128,16 +2233,16 @@ const pid = {
 }
 
 function mudarPagina(tipo) {
-const map = {
-    'monitoramento':'paginaMonitoramento','monitoramento-exames':'paginaMonitoramentoExames',
-    'primeira-consulta-agendadas':'paginaPrimeiraConsultaAgendadas',
-    'primeira-consulta-recepcionadas':'paginaPrimeiraConsultaRecepcionadas',
-    'primeira-consulta-atendidas':'paginaPrimeiraConsultaAtendidas',
-    'primeira-consulta':'paginaPrimeiraConsulta',
-    'aptos-retorno':'paginaAptosRetorno','retornos-agendados':'paginaRetornosAgendados',
-    'retornos-recepcionados':'paginaRetornosRecepcionados','absenteismo-1consulta':'paginaAbsenteismo1Consulta',
-    'absenteismo-retorno':'paginaAbsenteismoRetorno','apac':'paginaAPAC','apacs-geradas':'paginaAPACSGeradas'
-};
+    const map = {
+        'monitoramento':'paginaMonitoramento','monitoramento-exames':'paginaMonitoramentoExames',
+        'primeira-consulta-agendadas':'paginaPrimeiraConsultaAgendadas',
+        'primeira-consulta-recepcionadas':'paginaPrimeiraConsultaRecepcionadas',
+        'primeira-consulta-atendidas':'paginaPrimeiraConsultaAtendidas',
+        'primeira-consulta':'paginaPrimeiraConsulta',
+        'aptos-retorno':'paginaAptosRetorno','retornos-agendados':'paginaRetornosAgendados',
+        'retornos-recepcionados':'paginaRetornosRecepcionados','absenteismo-1consulta':'paginaAbsenteismo1Consulta',
+        'absenteismo-retorno':'paginaAbsenteismoRetorno','apac':'paginaAPAC','apacs-geradas':'paginaAPACSGeradas'
+    };
     const sel = document.getElementById(map[tipo]);
     if (sel) {
         itensPorPagina[tipo] = parseInt(sel.value);
@@ -2164,10 +2269,6 @@ function limparFiltroAPACS() {
 }
 
 // ============================================
-// FIM DA PARTE 6 — Continua na Parte 7
-// ============================================
-
-// ============================================
 // MODAL FECHAR OCI
 // ============================================
 function abrirModalFecharOCI(id) {
@@ -2189,7 +2290,7 @@ function abrirModalFecharOCI(id) {
     document.getElementById('fecharOCIId').value = id;
     document.getElementById('fecharOCINumero').textContent = registro.numero_solicitacao || id;
     document.getElementById('fecharOCIPaciente').textContent = nomePac;
-    document.getElementById('fecharOCIEsp').textContent = (esp.icone || '') + ' ' + (esp.nome || '—');
+    document.getElementById('fecharOCIEsp').textContent = registro.subgrupo_sigtap || (esp.icone + ' ' + esp.nome) || '—';
 
     document.querySelector('input[name="opcaoFechar"][value="sem_apac"]').checked = true;
     document.getElementById('fecharOCINumeroAPAC').value = '';
@@ -2344,8 +2445,7 @@ function renderizarGraficos() {
     if (c2) {
         const por = {};
         gruposOCI.forEach(g => {
-            const e = especialidades.find(x => x.id === g.especialidade_id);
-            const nome = e ? e.nome : 'Outros';
+            const nome = g.subgrupo_sigtap || 'Outros';
             por[nome] = (por[nome] || 0) + 1;
         });
         const labels = Object.keys(por).length > 0 ? Object.keys(por) : ['Sem dados'];
@@ -2511,30 +2611,31 @@ function exportarExcel(tipo) {
             const p = item.p;
             const r = item.r;
             const pac = pacientes.find(x => x.id === p.paciente_id) || {};
-            const esp = especialidades.find(e => e.id === p.especialidade_id) || {};
             return {
                 'Nº Solicitação 1ª': p.numero_solicitacao || '',
                 'Nº Solicitação Retorno': r ? (r.numero_solicitacao || '') : '',
                 'Prontuário': p.prontuario || pac.prontuario || '',
                 'Paciente': p.nome_paciente || pac.nome || '',
                 'CPF': p.cpf_paciente || pac.cpf || '',
-                'Especialidade': esp.nome || '',
+                'Especialidade (CBO)': item.subgrupo_sigtap || p.subgrupo_sigtap || '',
+                'Grupo': item.nome_especialidade || p.nome_especialidade || '',
+                'Procedimento': item.nome_procedimento || p.nome_procedimento || '',
                 'Status': item.statusConsolidado || '',
                 'Data 1ª Cons': p.data_agendada || '',
-                'Data Retorno Agendada': r ? (r.data_agendada || '') : '',
                 'Data Fechamento': p.data_fechamento || '',
                 'UBS': p.unidade_basica_saude || '',
                 'Nº APAC': p.numero_apac || ''
             };
         }
         const pac = pacientes.find(x => x.id === item.paciente_id) || {};
-        const esp = especialidades.find(e => e.id === item.especialidade_id) || {};
         const row = {
             'Nº Solicitação': item.numero_solicitacao || '',
             'Prontuário': item.prontuario || pac.prontuario || '',
             'Paciente': item.nome_paciente || pac.nome || '',
             'CPF': item.cpf_paciente || pac.cpf || '',
-            'Especialidade': esp.nome || '',
+            'Especialidade (CBO)': item.subgrupo_sigtap || '',
+            'Grupo': item.nome_especialidade || '',
+            'Procedimento': item.nome_procedimento || '',
             'Status': item.status || '',
             'Data Agendada': item.data_agendada || '',
             'UBS': item.unidade_basica_saude || ''
@@ -2631,70 +2732,47 @@ function abrirModalRelatorioAPAC() { document.getElementById('modalRelatorioAPAC
 function gerarRelatorioAPAC() { toast('Função será implementada no próximo passo', 'info'); }
 
 // ============================================
-// INICIALIZAÇÃO
-// ============================================
-function inicializarSistema() {
-    const selNovo = document.getElementById('adminNovoUbs');
-    const selEdit = document.getElementById('editUsuarioUbs');
-    const optionsUBS = '<option value="">Selecione a UBS</option>' + listaUBS.map(u => `<option value="${u}">${u}</option>`).join('');
-    if (selNovo) selNovo.innerHTML = optionsUBS;
-    if (selEdit) selEdit.innerHTML = optionsUBS;
-
-    carregarDadosSupabase();
-
-    setInterval(() => {
-        if (usuarioLogado) carregarDadosSupabase();
-    }, 60000);
-}
-
-// ============================================
-// IMPORTAÇÃO CSV — LEITURA E PRÉ-VISUALIZAÇÃO (Bloco 3.2 — CORRIGIDO)
+// IMPORTAÇÃO CSV — LEITURA E PRÉ-VISUALIZAÇÃO (Bloco 3.2)
 // ============================================
 let importacaoPendente = null;
 
-// Normaliza texto: remove encoding corrompido, acentos, espaços e caracteres especiais
 function normalizarTexto(txt) {
     if (!txt) return '';
     let s = txt.toString().trim();
-    // Remove o prefixo Ã (do encoding corrompido Latin1 lido como UTF-8)
     s = s.replace(/Ã/g, '');
-    // Troca os "sufixos" corrompidos
     s = s.replace(/§/g, 'c').replace(/£/g, 'a').replace(/¡/g, 'a')
          .replace(/©/g, 'e').replace(/­/g, 'i').replace(/³/g, 'o')
          .replace(/º/g, 'u').replace(/¢/g, 'a').replace(/ª/g, 'e')
          .replace(/´/g, 'o').replace(/»/g, 'u').replace(/\u00a0/g, 'a')
          .replace(/±/g, 'n');
-    // Minúsculo
     s = s.toLowerCase();
-    // Remove acentos restantes
     s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    // Troca não-alfanumérico por _
     s = s.replace(/[^a-z0-9]+/g, '_');
-    // Remove _ do início/fim
     s = s.replace(/^_|_$/g, '');
     return s;
 }
 
-// Mapeamento de colunas do Vivver
-function mapearColunasCSV(cabecalhos) {
-    console.log('🔍 CABEÇALHOS RECEBIDOS:', cabecalhos);
+function corrigirEncodingValor(valor) {
+    if (!valor) return '';
+    let s = valor.toString();
+    s = s.replace(/Ã§/g, 'ç').replace(/Ã£/g, 'ã').replace(/Ã¡/g, 'á')
+         .replace(/Ã©/g, 'é').replace(/Ã­/g, 'í').replace(/Ã³/g, 'ó')
+         .replace(/Ãº/g, 'ú').replace(/Ã¢/g, 'â').replace(/Ãª/g, 'ê')
+         .replace(/Ã´/g, 'ô').replace(/Ã»/g, 'û').replace(/Ã /g, 'à')
+         .replace(/Ã±/g, 'ñ');
+    return s;
+}
 
+function mapearColunasCSV(cabecalhos) {
     const mapa = {};
     cabecalhos.forEach((cab, i) => {
         const h = normalizarTexto(cab);
-        console.log(`🔍 [${i}] "${cab}" → "${h}"`);
-
-        // DADOS OPERACIONAIS
         if (h.includes('situacao') || h.includes('status')) mapa.situacao = i;
         if (h.includes('tipo_de_atendimento') || h.includes('tipo_atendimento')) mapa.tipo_atendimento = i;
         if (h.includes('data_agenda') || h === 'data_agenda') mapa.data_agenda = i;
         if (h.includes('solicitacao') || h.includes('num_solic')) mapa.numero_solicitacao = i;
-
-        // PRONTUÁRIO
         if (h.includes('pront') && h.includes('externo')) mapa.pront_externo = i;
         if (h === 'prontuario' || h.includes('prontuario')) mapa.prontuario = i;
-
-        // PACIENTE
         if (h.includes('nome_usuario') || h.includes('nome_paciente')) mapa.nome_paciente = i;
         if (h.includes('nome_mae')) mapa.nome_mae = i;
         if (h === 'cpf' || h.includes('cpf')) mapa.cpf = i;
@@ -2707,59 +2785,29 @@ function mapearColunasCSV(cabecalhos) {
         if (h.includes('bairro')) mapa.bairro = i;
         if (h.includes('uf') && h.includes('resid')) mapa.uf = i;
         if (h === 'cep') mapa.cep = i;
-
-        // ESPECIALIDADE (prioriza NOME CBO)
         if (h === 'nome_cbo' || h.includes('nome_cbo')) mapa.especialidade = i;
         if (h.includes('nome_especialidade')) mapa.nome_especialidade = i;
-
-        // PROCEDIMENTO
         if (h.includes('nome_procedimento')) mapa.nome_procedimento = i;
         if (h.includes('cod_procedimento') || h.includes('codigo_sigtap')) mapa.codigo_sigtap = i;
-
-        // MÉDICO / LOCAL / UBS
         if (h.includes('nome_profissional') || h.includes('medico_solicitante')) mapa.medico_solicitante = i;
         if (h.includes('nome_unidade_executante') || h.includes('unidade_executante')) mapa.local_consulta = i;
         if (h.includes('nome_unidade_solicitante') || h.includes('unidade_basica')) mapa.unidade_basica = i;
         if (h.includes('cod_unidade_executante') || h.includes('codigo_unidade_executante')) mapa.codigo_unidade_executante = i;
-
-    // OPERADOR / DATA CRIAÇÃO
         if (h.includes('operador_agend')) mapa.operador_agendamento = i;
         if (h.includes('data_criacao_agendamento') || h.includes('data_criacao')) mapa.data_criacao_agendamento = i;
     });
-
-    console.log('🔍 MAPA GERADO:', JSON.stringify(mapa, null, 2));
     return mapa;
 }
 
-// Corrige encoding dos valores (acentos corrompidos do CSV Latin1)
-function corrigirEncodingValor(valor) {
-    if (!valor) return '';
-    let s = valor.toString();
-    s = s.replace(/Ã§/g, 'ç').replace(/Ã£/g, 'ã').replace(/Ã¡/g, 'á')
-         .replace(/Ã©/g, 'é').replace(/Ã­/g, 'í').replace(/Ã³/g, 'ó')
-         .replace(/Ãº/g, 'ú').replace(/Ã¢/g, 'â').replace(/Ãª/g, 'ê')
-         .replace(/Ã´/g, 'ô').replace(/Ã»/g, 'û').replace(/Ã /g, 'à')
-         .replace(/Ã±/g, 'ñ');
-    return s;
-}
-
-// Converte data do Vivver (YYYY-MM-DD 00:00:00, DD/MM/YYYY ou número serial do Excel) para YYYY-MM-DD
 function converterDataVivver(valor) {
     if (!valor) return null;
-
-    // Número serial do Excel (ex: 46058 = 28/01/2027)
     if (typeof valor === 'number') {
         const d = new Date((valor - 25569) * 86400 * 1000);
         return d.toISOString().split('T')[0];
     }
-
     const s = valor.toString().trim();
     if (s === '') return null;
-
-    // YYYY-MM-DD (com ou sem hora)
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.split(' ')[0];
-
-    // DD/MM/YYYY (com ou sem hora)
     if (s.includes('/')) {
         const p = s.split('/');
         if (p.length === 3) {
@@ -2772,7 +2820,6 @@ function converterDataVivver(valor) {
     return null;
 }
 
-// Converte situação do Vivver para status interno
 function converterStatusVivver(situacao, tipoAtendimento) {
     const s = (situacao || '').toString().trim().toUpperCase();
     const t = (tipoAtendimento || 'P').toString().trim().toUpperCase();
@@ -2796,7 +2843,6 @@ function converterStatusVivver(situacao, tipoAtendimento) {
     return mapa[s] || 'agendada';
 }
 
-// Extrai prontuário do formato {461.306} ou {420.117/84018}
 function extrairProntuarioVivver(valor) {
     if (!valor) return '';
     const s = valor.toString().trim();
@@ -2805,18 +2851,6 @@ function extrairProntuarioVivver(valor) {
     return s.replace(/\D/g, '');
 }
 
-function corrigirEncodingValor(valor) {
-    if (!valor) return '';
-    let s = valor.toString();
-    s = s.replace(/Ã§/g, 'ç').replace(/Ã£/g, 'ã').replace(/Ã¡/g, 'á')
-         .replace(/Ã©/g, 'é').replace(/Ã\u00ad/g, 'í').replace(/Ã³/g, 'ó')
-         .replace(/Ãº/g, 'ú').replace(/Ã¢/g, 'â').replace(/Ãª/g, 'ê')
-         .replace(/Ã´/g, 'ô').replace(/Ã»/g, 'û').replace(/Ã /g, 'à')
-         .replace(/Ã±/g, 'ñ');
-    return s;
-}
-    
-// Lê o arquivo e mostra pré-visualização
 function lerArquivoCSV(input) {
     const file = input.files[0];
     if (!file) return;
@@ -2827,8 +2861,6 @@ function lerArquivoCSV(input) {
     reader.onload = async (e) => {
         try {
             const data = new Uint8Array(e.target.result);
-
-            // Lê o arquivo diretamente como array (SheetJS decodifica com codepage 1252 = Latin1)
             const workbook = XLSX.read(data, { type: 'array', codepage: 1252 });
             const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
             const linhas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1 });
@@ -2848,7 +2880,6 @@ function lerArquivoCSV(input) {
                 return;
             }
 
-            // Processa cada linha
             const registros = [];
             const erros = [];
 
@@ -2859,7 +2890,6 @@ function lerArquivoCSV(input) {
                 const numSolic = l[mapa.numero_solicitacao]?.toString().trim();
                 if (!numSolic) { erros.push(`Linha ${i + 1}: sem Nº Solicitação`); continue; }
 
-                // 🔥 CORREÇÃO: usa SÓ o Prontuário (coluna T), sem fallback do Pront. externo
                 const pront = extrairProntuarioVivver(l[mapa.prontuario]);
                 if (!pront) { erros.push(`Linha ${i + 1}: sem prontuário`); continue; }
 
@@ -2893,7 +2923,7 @@ function lerArquivoCSV(input) {
                     cep: (l[mapa.cep] || '').toString().replace(/\D/g, ''),
                     subgrupo_sigtap: corrigirEncodingValor(l[mapa.especialidade]) || '',
                     nome_especialidade: corrigirEncodingValor(l[mapa.nome_especialidade]) || '',
-                    nome_procedimento: '', // preenchido no Portal do Retorno
+                    nome_procedimento: '',
                     medico_solicitante: corrigirEncodingValor(l[mapa.medico_solicitante]) || '',
                     local_consulta: corrigirEncodingValor(l[mapa.local_consulta]) || '',
                     unidade_basica: corrigirEncodingValor(l[mapa.unidade_basica]) || '',
@@ -2917,7 +2947,6 @@ function lerArquivoCSV(input) {
     reader.readAsArrayBuffer(file);
 }
 
-// Simula a importação (dry-run) — busca no banco e classifica
 async function simularImportacao(registros, erros) {
     if (!usuarioLogado) return;
 
@@ -2973,14 +3002,11 @@ async function simularImportacao(registros, erros) {
         else ignorar++;
     });
 
-    console.log('🔍 SIMULAÇÃO CONCLUÍDA:', { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length });
-
     importacaoPendente = { registros, erros, resumo: { lidos: registros.length, novos, atualizar, ignorar, erros: erros.length + errosValidacao } };
 
     renderizarPreviewImportacao(importacaoPendente);
 }
 
-// Renderiza a pré-visualização na tela
 function renderizarPreviewImportacao(dados) {
     const { registros, erros, resumo } = dados;
 
@@ -2999,7 +3025,7 @@ function renderizarPreviewImportacao(dados) {
 
     const tbody = document.getElementById('tabelaPreviewImportacao');
     if (registros.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-400 font-bold">Nenhum registro válido</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-6 text-slate-400 font-bold">Nenhum registro válido</td></tr>';
         return;
     }
 
@@ -3028,7 +3054,6 @@ function renderizarPreviewImportacao(dados) {
     }).join('');
 }
 
-// Limpa a importação (botão Cancelar)
 function limparImportacao() {
     importacaoPendente = null;
     document.getElementById('inputArquivoCSV').value = '';
@@ -3038,7 +3063,7 @@ function limparImportacao() {
     toast('Importação cancelada', 'info');
 }
 
-    // ============================================
+// ============================================
 // IMPORTAÇÃO CSV — CONFIRMAR (Bloco 3.3)
 // ============================================
 async function confirmarImportacao() {
@@ -3062,7 +3087,6 @@ async function confirmarImportacao() {
     const errosDetalhes = [];
 
     try {
-        // 1. Busca linhas existentes do município
         const { data: existentes, error: errEx } = await supabaseClient
             .from('linha_cuidado')
             .select('id, numero_solicitacao, status, data_agendada, prontuario, paciente_id, tipo_servico')
@@ -3074,13 +3098,11 @@ async function confirmarImportacao() {
         const mapaExistentes = {};
         (existentes || []).forEach(e => { mapaExistentes[e.numero_solicitacao] = e; });
 
-        // 2. Para cada registro, faz INSERT ou UPDATE
         for (const r of registros) {
             try {
                 const existente = mapaExistentes[r.numero_solicitacao];
 
                 if (r.acao === 'novo') {
-                    // INSERT
                     const { error } = await supabaseClient
                         .from('linha_cuidado')
                         .insert({
@@ -3113,30 +3135,21 @@ async function confirmarImportacao() {
                             usuario_cadastrou: usuarioLogado.nome,
                             setor: 'CONSULTA_ESPECIALIZADA'
                         });
-
                     if (error) throw error;
                     inseridos++;
 
                 } else if (r.acao === 'atualizar' && existente) {
-                    // UPDATE
-                    const updateData = {
-                        status: r.status_novo,
-                        updated_at: new Date().toISOString()
-                    };
-
+                    const updateData = { status: r.status_novo, updated_at: new Date().toISOString() };
                     if (r.status_novo === 'agendada' && r.data_agendada !== existente.data_agendada) {
                         updateData.data_agendada = r.data_agendada;
                         updateData.data_criacao_agendamento = r.data_criacao_agendamento;
                     }
-
                     const { error } = await supabaseClient
                         .from('linha_cuidado')
                         .update(updateData)
                         .eq('id', existente.id);
-
                     if (error) throw error;
                     atualizados++;
-
                 } else {
                     ignorados++;
                 }
@@ -3146,7 +3159,6 @@ async function confirmarImportacao() {
             }
         }
 
-        // 3. Registra log de auditoria
         await supabaseClient.from('logs_auditoria').insert({
             municipio_id: usuarioLogado.municipio_id,
             usuario_nome: usuarioLogado.nome,
@@ -3156,7 +3168,6 @@ async function confirmarImportacao() {
 
         hideLoading();
 
-        // 4. Mostra o resultado
         document.getElementById('resultadoImportacao').classList.remove('hidden');
         document.getElementById('resultadoImportacaoConteudo').innerHTML = `
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -3172,17 +3183,31 @@ async function confirmarImportacao() {
         document.getElementById('previewImportacao').classList.add('hidden');
         toast(`✅ Importação concluída: ${inseridos} inseridos, ${atualizados} atualizados!`, 'success');
 
-        // 5. Recarrega os dados do Painel
         await carregarDadosSupabase();
-
     } catch (err) {
         hideLoading();
         console.error(err);
         toast('❌ Erro na importação: ' + err.message, 'error');
     }
 }
-    
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+function inicializarSistema() {
+    const selNovo = document.getElementById('adminNovoUbs');
+    const selEdit = document.getElementById('editUsuarioUbs');
+    const optionsUBS = '<option value="">Selecione a UBS</option>' + listaUBS.map(u => `<option value="${u}">${u}</option>`).join('');
+    if (selNovo) selNovo.innerHTML = optionsUBS;
+    if (selEdit) selEdit.innerHTML = optionsUBS;
+
+    carregarDadosSupabase();
+
+    setInterval(() => {
+        if (usuarioLogado) carregarDadosSupabase();
+    }, 60000);
+}
+
 </script>
 </body>
 </html>
-
