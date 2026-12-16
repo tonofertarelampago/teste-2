@@ -2859,6 +2859,7 @@ function lerArquivoCSV(input) {
                 const numSolic = l[mapa.numero_solicitacao]?.toString().trim();
                 if (!numSolic) { erros.push(`Linha ${i + 1}: sem Nº Solicitação`); continue; }
 
+                // 🔥 CORREÇÃO: usa SÓ o Prontuário (coluna T), sem fallback do Pront. externo
                 const pront = extrairProntuarioVivver(l[mapa.prontuario]);
                 if (!pront) { erros.push(`Linha ${i + 1}: sem prontuário`); continue; }
 
