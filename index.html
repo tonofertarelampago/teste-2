@@ -3026,6 +3026,151 @@ function limparImportacao() {
     document.getElementById('resultadoImportacao').classList.add('hidden');
     toast('Importação cancelada', 'info');
 }
+
+    // ============================================
+// IMPORTAÇÃO CSV — CONFIRMAR (Bloco 3.3)
+// ============================================
+async function confirmarImportacao() {
+    if (!importacaoPendente) {
+        toast('❌ Nenhuma importação pendente!', 'warning');
+        return;
+    }
+
+    const { registros, resumo } = importacaoPendente;
+    if (registros.length === 0) {
+        toast('❌ Nenhum registro para importar!', 'warning');
+        return;
+    }
+
+    if (!confirm(`Confirmar importação?\n\n• Novos: ${resumo.novos}\n• Atualizar: ${resumo.atualizar}\n• Ignorar: ${resumo.ignorar}`)) {
+        return;
+    }
+
+    showLoading();
+    let inseridos = 0, atualizados = 0, ignorados = 0, erros = 0;
+    const errosDetalhes = [];
+
+    try {
+        // 1. Busca linhas existentes do município
+        const { data: existentes, error: errEx } = await supabaseClient
+            .from('linha_cuidado')
+            .select('id, numero_solicitacao, status, data_agendada, prontuario, paciente_id, tipo_servico')
+            .eq('municipio_id', usuarioLogado.municipio_id)
+            .limit(5000);
+
+        if (errEx) throw new Error('Erro ao buscar existentes: ' + errEx.message);
+
+        const mapaExistentes = {};
+        (existentes || []).forEach(e => { mapaExistentes[e.numero_solicitacao] = e; });
+
+        // 2. Para cada registro, faz INSERT ou UPDATE
+        for (const r of registros) {
+            try {
+                const existente = mapaExistentes[r.numero_solicitacao];
+
+                if (r.acao === 'novo') {
+                    // INSERT
+                    const { error } = await supabaseClient
+                        .from('linha_cuidado')
+                        .insert({
+                            municipio_id: usuarioLogado.municipio_id,
+                            numero_solicitacao: r.numero_solicitacao,
+                            tipo_servico: r.tipo_servico,
+                            status: r.status_novo,
+                            prontuario: r.prontuario,
+                            nome_paciente: r.nome_paciente,
+                            cpf_paciente: r.cpf,
+                            data_nascimento: r.data_nascimento,
+                            nome_mae: r.nome_mae,
+                            telefone: r.telefone,
+                            endereco_completo: r.logradouro,
+                            numero_residencia: r.numero,
+                            complemento: r.complemento,
+                            bairro: r.bairro,
+                            municipio: r.municipio,
+                            uf: r.uf,
+                            cep: r.cep,
+                            data_agendada: r.data_agendada,
+                            data_criacao_agendamento: r.data_criacao_agendamento,
+                            subgrupo_sigtap: r.subgrupo_sigtap,
+                            nome_especialidade: r.nome_especialidade,
+                            nome_procedimento: r.nome_procedimento,
+                            medico_solicitante: r.medico_solicitante,
+                            local_consulta: r.local_consulta,
+                            unidade_basica_saude: r.unidade_basica,
+                            operador_agendamento: r.operador_agendamento,
+                            usuario_cadastrou: usuarioLogado.nome,
+                            setor: 'CONSULTA_ESPECIALIZADA'
+                        });
+
+                    if (error) throw error;
+                    inseridos++;
+
+                } else if (r.acao === 'atualizar' && existente) {
+                    // UPDATE
+                    const updateData = {
+                        status: r.status_novo,
+                        updated_at: new Date().toISOString()
+                    };
+
+                    if (r.status_novo === 'agendada' && r.data_agendada !== existente.data_agendada) {
+                        updateData.data_agendada = r.data_agendada;
+                        updateData.data_criacao_agendamento = r.data_criacao_agendamento;
+                    }
+
+                    const { error } = await supabaseClient
+                        .from('linha_cuidado')
+                        .update(updateData)
+                        .eq('id', existente.id);
+
+                    if (error) throw error;
+                    atualizados++;
+
+                } else {
+                    ignorados++;
+                }
+            } catch (err) {
+                erros++;
+                errosDetalhes.push(`${r.numero_solicitacao}: ${err.message}`);
+            }
+        }
+
+        // 3. Registra log de auditoria
+        await supabaseClient.from('logs_auditoria').insert({
+            municipio_id: usuarioLogado.municipio_id,
+            usuario_nome: usuarioLogado.nome,
+            acao: 'IMPORTACAO_CSV',
+            descricao: `Importação: ${inseridos} inseridos, ${atualizados} atualizados, ${ignorados} ignorados, ${erros} erros`
+        });
+
+        hideLoading();
+
+        // 4. Mostra o resultado
+        document.getElementById('resultadoImportacao').classList.remove('hidden');
+        document.getElementById('resultadoImportacaoConteudo').innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                <div class="bg-emerald-50 rounded-xl p-3 text-center"><p class="text-[10px] text-emerald-600 font-bold uppercase">Inseridos</p><p class="text-2xl font-black text-emerald-700">${inseridos}</p></div>
+                <div class="bg-amber-50 rounded-xl p-3 text-center"><p class="text-[10px] text-amber-600 font-bold uppercase">Atualizados</p><p class="text-2xl font-black text-amber-700">${atualizados}</p></div>
+                <div class="bg-slate-50 rounded-xl p-3 text-center"><p class="text-[10px] text-slate-600 font-bold uppercase">Ignorados</p><p class="text-2xl font-black text-slate-700">${ignorados}</p></div>
+                <div class="bg-rose-50 rounded-xl p-3 text-center"><p class="text-[10px] text-rose-600 font-bold uppercase">Erros</p><p class="text-2xl font-black text-rose-700">${erros}</p></div>
+            </div>
+            ${errosDetalhes.length > 0 ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-700">${errosDetalhes.slice(0, 10).map(e => `• ${e}`).join('<br>')}${errosDetalhes.length > 10 ? `<br>... e mais ${errosDetalhes.length - 10} erros` : ''}</div>` : ''}
+            <button onclick="limparImportacao(); switchTab('monitoramento');" class="mt-4 w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">Ir para o Monitoramento</button>
+        `;
+
+        document.getElementById('previewImportacao').classList.add('hidden');
+        toast(`✅ Importação concluída: ${inseridos} inseridos, ${atualizados} atualizados!`, 'success');
+
+        // 5. Recarrega os dados do Painel
+        await carregarDadosSupabase();
+
+    } catch (err) {
+        hideLoading();
+        console.error(err);
+        toast('❌ Erro na importação: ' + err.message, 'error');
+    }
+}
+    
 </script>
 </body>
 </html>
