@@ -1630,12 +1630,21 @@ async function atualizarDadosForcar() {
 }
 
 function preencherSelectsFiltros() {
+    // Filtro de Especialidade da Visão Geral (mantém as OCIs)
     const selEsp = document.getElementById('filtroVisaoEspecialidade');
+    if (selEsp) {
+        selEsp.innerHTML = '<option value="">Todas</option>' + 
+            especialidades.map(e => `<option value="${e.id}">${e.icone} ${e.nome}</option>`).join('');
+    }
+
+    // Filtro de Especialidade do Monitoramento (lista os CBOs distintos)
     const selEspMon = document.getElementById('filtroEspecialidadeMonitoramento');
-    const options = '<option value="">Todas</option>' + especialidades.map(e => `<option value="${e.id}">${e.icone} ${e.nome}</option>`).join('');
-    
-    if (selEsp) selEsp.innerHTML = options;
-    if (selEspMon) selEspMon.innerHTML = options;
+    if (selEspMon) {
+        // Pega os CBOs distintos das linhas do município
+        const cbos = [...new Set(consultas.map(c => c.subgrupo_sigtap).filter(Boolean))].sort();
+        selEspMon.innerHTML = '<option value="">Todas</option>' + 
+            cbos.map(cbo => `<option value="${cbo}">${cbo}</option>`).join('');
+    }
 }
 
     function renderizarListaEspecialidades() {
@@ -1758,6 +1767,7 @@ function getDadosFiltrados(tipo) {
         if (di) dados = dados.filter(c => c.data_apac && c.data_apac >= di);
         if (df) dados = dados.filter(c => c.data_apac && c.data_apac <= df);
     }
+
 
 const buscaMap = {
     'monitoramento':'buscaMonitoramento','monitoramento-exames':'buscaMonitoramentoExames',
